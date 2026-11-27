@@ -662,7 +662,7 @@ dd{margin:0;color:var(--mute)}
 <footer class="band" id="contacto">
   <div class="wrap">
     <div><a class="logo" href="#inicio">R3D<small>Impresiones y modelados 3D</small></a><p>Justo Daract, San Luis</p></div>
-    <div><h3>Contacto</h3><p>WhatsApp: <span id="waText"></span></p><p><a id="waFoot" href="#" target="_blank" rel="noopener" style="font-weight:700;color:var(--ink)">Escribinos por WhatsApp</a></p><p>Instagram: @r3d.impresiones</p><p>Facebook: R3D Impresiones</p></div>
+    <div><h3>Contacto</h3><p>WhatsApp: <span id="waText"></span></p><p><a id="waFoot" href="#" target="_blank" rel="noopener" style="font-weight:700;color:var(--ink)">Escribinos por WhatsApp</a></p><p>Instagram: <a href="https://www.instagram.com/r3d.jd/" target="_blank" rel="noopener" style="font-weight:700;color:var(--ink)">@r3d.jd</a></p></div>
     <div><h3>Pagos</h3><p>Transferencia, efectivo o Mercado Pago.</p><p>Retiro en el taller o envío a coordinar.</p></div>
   </div>
 </footer>
@@ -727,7 +727,7 @@ dd{margin:0;color:var(--mute)}
 /* ====== DATOS DEL NEGOCIO: cambiá esto ====== */
 const NEGOCIO = {
   nombre: 'R3D',
-  whatsapp: '5492657000000',   // 54 + 9 + característica + número, sin espacios ni signos
+  whatsapp: '5492657635560',   // 54 + 9 + característica + número, sin espacios ni signos
   alias: 'r3d.impresiones'
 };
 
@@ -1256,7 +1256,7 @@ const openC=()=>document.body.classList.add('open'), closeC=()=>document.body.cl
 $('#openCart').onclick=openC;$('#closeCart').onclick=closeC;$('#shade').onclick=closeC;
 $('#copyAlias').onclick=()=>{navigator.clipboard?.writeText(NEGOCIO.alias).then(()=>toast('Alias copiado')).catch(()=>toast('Alias: '+NEGOCIO.alias))};
 $('#aliasText').textContent=NEGOCIO.alias;
-$('#waText').textContent='+'+NEGOCIO.whatsapp;
+$('#waText').textContent=NEGOCIO.whatsapp.replace(/^549(\d{4})(\d{2})(\d{4})$/,'$1 $2-$3');
 
 /* ---------- resumen antes de enviar ---------- */
 function openSheet(){
