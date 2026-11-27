@@ -535,6 +535,48 @@ dd{margin:0;color:var(--mute)}
   .mwa b{display:block;font-size:16px}.mwa small{display:block;font-size:13px;opacity:.9}
   .mcontact{text-align:center;font-size:14px;font-weight:600;color:var(--mute);padding:8px;text-decoration:none}
 }
+/* compu: menú de tres rayitas al lado del carrito y buscador que se despliega hacia la izquierda */
+@media(min-width:701px){
+  nav:not(.mlinks){display:none}
+  .searchbtn{margin-left:auto}
+  .cartbtn{margin-left:0}
+  .menubtn{display:grid;place-items:center;width:44px;height:44px;border-radius:99px;border:1px solid var(--line);background:var(--bg);padding:0;flex:none}
+  .menubtn svg{width:20px;height:20px}
+  .menubtn b{display:none}
+  .menubtn[aria-expanded="true"]{background:var(--char);color:#fff;border-color:var(--char)}
+  .mmenu{display:grid;gap:8px;position:absolute;top:calc(100% + 8px);right:10px;width:min(300px,calc(100vw - 20px));padding:10px;border-radius:20px;background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 20px 44px rgba(0,0,0,.25);transform-origin:top right;animation:pop .22s cubic-bezier(.2,.8,.2,1)}
+  .mmenu[hidden]{display:none}
+  .mlinks{display:grid;margin:0;gap:0}
+  .mlinks a{text-decoration:none;font-weight:600;padding:12px 10px;border-radius:12px}
+  .mhelp{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--soft);color:var(--ink);text-decoration:none}
+  .mhelp svg{width:24px;height:24px}
+  .mhelp b{display:block;font-size:16px}
+  .mhelp small{display:block;font-size:13px;color:var(--mute)}
+  .mhelp{width:100%;border:0;text-align:left;grid-template-columns:auto minmax(0,1fr) auto}
+  .mhcv{width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-3px) rotate(45deg);transition:transform .3s cubic-bezier(.4,0,.2,1);margin-right:6px;opacity:.7}
+  .mhelpwrap.open .mhcv{transform:translateY(2px) rotate(225deg)}
+  .mhelpbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.4,0,.2,1)}
+  .mhelpwrap.open .mhelpbody{grid-template-rows:1fr}
+  .mhinner{overflow:hidden;min-height:0;display:grid;gap:6px}
+  .mwa{margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#1f9d55;color:#fff;text-decoration:none}
+  .mwa svg{width:26px;height:26px}
+  .mwa b{display:block;font-size:16px}.mwa small{display:block;font-size:13px;opacity:.9}
+  .mcontact{text-align:center;font-size:14px;font-weight:600;color:var(--mute);padding:8px;text-decoration:none}
+  .mmenu{right:var(--mr,16px);width:320px;background:var(--bg)}
+  .mmenu .mcart{display:none}
+  .mlinks a:hover{background:var(--soft)}
+  .mhelp{cursor:pointer}
+  .bar>.searchbar{padding:0;margin:0 0 0 auto;max-width:none;width:min(420px,38vw);display:flex;align-items:center;overflow:hidden;border-radius:999px}
+  .bar>.searchbar[hidden]{display:none}
+  .bar>.searchbar input{height:44px;padding:0 18px;font-size:16px}
+  .bar>.searchbar .x{display:none}
+  .bar>.searchbar:not([hidden]){animation:swide .38s cubic-bezier(.2,.8,.2,1)}
+  .bar>.searchbar.closing{animation:swideout .24s ease-in forwards}
+  .bar>.searchbar:not([hidden])+.searchbtn{margin-left:0;background:var(--char);color:#fff;border-color:var(--char)}
+  @keyframes swide{from{width:0;opacity:0}to{width:min(420px,38vw);opacity:1}}
+  @keyframes swideout{from{width:min(420px,38vw);opacity:1}to{width:0;opacity:0}}
+}
+@media(min-width:701px) and (prefers-reduced-motion:reduce){.bar>.searchbar:not([hidden]),.bar>.searchbar.closing{animation:none}}
 </style>
 </head>
 <body>
@@ -1183,6 +1225,7 @@ function openSearch(){sbar.hidden=false;$('#openSearch').setAttribute('aria-expa
 function closeSearch(){if(sbar.hidden)return;$('#openSearch').setAttribute('aria-expanded','false');q.value='';F.q='';render();if(reduce){sbar.hidden=true;return}sbar.classList.add('closing');setTimeout(()=>{sbar.hidden=true;sbar.classList.remove('closing')},220)}
 $('#openSearch').onclick=()=>sbar.hidden?openSearch():closeSearch();
 $('#qClose').onclick=closeSearch;
+{const dq=matchMedia('(min-width:701px)'),bar=document.querySelector('header .bar'),hdr=document.querySelector('header');const place=()=>{if(dq.matches){if(sbar.parentNode!==bar)bar.insertBefore(sbar,$('#openSearch'))}else if(sbar.parentNode!==hdr)hdr.appendChild(sbar)};place();dq.addEventListener('change',place)}
 let jumped=false;
 q.addEventListener('input',()=>{F.q=q.value;if(F.q&&F.line!=='all'){F.line='all';F.sub='all'}render();
   const r=$('#catalogo').getBoundingClientRect();if(F.q&&!jumped&&(r.top>innerHeight*.6||r.bottom<0)){jumped=true;$('#catalogo').scrollIntoView()}if(!F.q)jumped=false});
@@ -1461,11 +1504,11 @@ addEventListener('resize',()=>{$('#catwrap').style.setProperty('--chh',$('#cathe
 
 /* ---------- menú de celular ---------- */
 const mm=$('#mmenu'),mb=$('#menuBtn');
-const mmOpen=v=>{mm.hidden=!v;mb.setAttribute('aria-expanded',String(v))};
+const mmOpen=v=>{if(v&&!matchMedia('(max-width:700px)').matches){const hr=document.querySelector('header').getBoundingClientRect();mm.style.setProperty('--mr',Math.max(8,hr.right-mb.getBoundingClientRect().right)+'px')}mm.hidden=!v;mb.setAttribute('aria-expanded',String(v))};
 mb.onclick=e=>{e.stopPropagation();mmOpen(mm.hidden)};
 $('#mCart').onclick=()=>{mmOpen(false);openC()};
 $('#mHelpBtn').onclick=e=>{e.stopPropagation();const w=$('#mHelp'),o=!w.classList.contains('open');w.classList.toggle('open',o);$('#mHelpBtn').setAttribute('aria-expanded',String(o))};
-$('#mWa').href=wa(`Hola ${NEGOCIO.nombre}! Tengo una consulta.`);$('#mWaNum').textContent='+'+NEGOCIO.whatsapp;
+$('#mWa').href=wa(`Hola ${NEGOCIO.nombre}! Tengo una consulta.`);$('#mWaNum').textContent=NEGOCIO.whatsapp.replace(/^549(\d{4})(\d{2})(\d{4})$/,'$1 $2-$3');
 mm.querySelectorAll('.mlinks a,.mwa,.mcontact').forEach(a=>a.addEventListener('click',()=>mmOpen(false)));
 document.addEventListener('click',e=>{if(!mm.hidden&&!e.target.closest('#mmenu,#menuBtn'))mmOpen(false)});
 /* opción A (solo celular): la fila de líneas se fusiona con la barra de R3D mientras recorrés el catálogo */
