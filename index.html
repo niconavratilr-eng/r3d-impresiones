@@ -148,6 +148,17 @@ textarea{min-height:56px;resize:vertical}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .alias{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
 .alias button{border:0;background:var(--char);color:#fff;border-radius:99px;padding:6px 14px;min-height:36px;font-weight:700}
+/* carrito y confirmación lejos del cartel de Netlify (abajo a la derecha) */
+@media(min-width:701px){
+.drawer{top:50%;left:50%;right:auto;height:auto;max-height:min(780px,calc(100vh - 130px));width:min(480px,calc(100% - 32px));border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translate(-50%,-47%) scale(.97);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.open .drawer{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+.items{flex:1 1 auto;min-height:0}
+body .sheet{place-items:center}body .sheet .box{border-radius:24px;max-height:calc(100vh - 130px)}
+}
+@media(max-width:700px){
+.drawer{height:calc(100% - 74px);border-radius:0 0 22px 22px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+body .sheet{padding:0 8px 74px}body .sheet .box{border-radius:24px;max-height:calc(100% - 90px)}
+}
 .total{display:flex;justify-content:space-between;font-weight:800;font-size:20px;gap:10px}
 .wa{background:#1f9d55;color:#fff;width:100%}
 .btn[disabled]{opacity:.45;pointer-events:none}
