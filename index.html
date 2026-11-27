@@ -576,6 +576,7 @@ dd{margin:0;color:var(--mute)}
   .bar>.searchbar #q:focus{outline:none;border-color:#ff5a1f;box-shadow:inset 0 0 0 1px #ff5a1f}
 }
 @media(min-width:701px) and (prefers-reduced-motion:reduce){.bar>.searchbar{transition:none}}
+.req{font-weight:400;color:var(--mute);font-size:13px}.needmsg{display:none;color:#d93025;font-size:13px;font-weight:600}label.need .needmsg{display:block}.form label.need input,.form label.need input:focus{outline:none;border-color:#d93025;box-shadow:inset 0 0 0 1px #d93025;animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 </style>
 </head>
 <body>
@@ -726,7 +727,7 @@ dd{margin:0;color:var(--mute)}
   <div class="items" id="items"></div>
   <div class="form">
     <div class="total"><span>Total</span><span id="total">$0</span></div>
-    <label for="fName">Tu nombre<input id="fName" autocomplete="name" placeholder="Nombre y apellido"></label>
+    <label for="fName"><span>Tu nombre <span class="req">(obligatorio)</span></span><input id="fName" autocomplete="name" placeholder="Nombre y apellido" required><span class="needmsg">Poné tu nombre para que sepamos de quién es el pedido.</span></label>
     <div class="two">
       <label for="fShip">Entrega<select id="fShip"><option>Retiro en el taller</option><option>Envío a domicilio (a coordinar)</option></select></label>
       <label for="fPay">Pago<select id="fPay"><option>Transferencia</option><option>Efectivo</option><option>Link de Mercado Pago</option></select></label>
@@ -1220,10 +1221,11 @@ dd.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)retur
 $('#chips').addEventListener('scroll',()=>{if(!dd.hidden&&ddFor){const c=$(`#chips [data-f="${ddFor}"]`);if(c)openDD(c)}},{passive:true});
 document.addEventListener('click',e=>{if(!dd.hidden&&!e.target.closest('#subdd,#chips'))closeDD()});
 const sbar=$('#sbar'),q=$('#q');
-function openSearch(){sbar.hidden=false;$('#openSearch').setAttribute('aria-expanded','true');q.focus({preventScroll:true})}
+let sTimer=0;
+function openSearch(){clearTimeout(sTimer);sbar.classList.remove('closing');sbar.hidden=false;$('#openSearch').setAttribute('aria-expanded','true');q.focus({preventScroll:true})}
 const deskQ=matchMedia('(min-width:701px)');
-function closeSearch(){if(sbar.hidden)return;if(deskQ.matches){q.value='';F.q='';sbar.classList.remove('has');q.blur();render();return}$('#openSearch').setAttribute('aria-expanded','false');q.value='';F.q='';render();if(reduce){sbar.hidden=true;return}sbar.style.setProperty('--sw',sbar.offsetWidth+'px');sbar.classList.add('closing');setTimeout(()=>{sbar.hidden=true;sbar.classList.remove('closing')},220)}
-$('#openSearch').onclick=()=>sbar.hidden?openSearch():closeSearch();
+function closeSearch(){if(sbar.hidden||sbar.classList.contains('closing'))return;if(deskQ.matches){q.value='';F.q='';sbar.classList.remove('has');q.blur();render();return}$('#openSearch').setAttribute('aria-expanded','false');q.value='';F.q='';render();if(reduce){sbar.hidden=true;return}sbar.style.setProperty('--sw',sbar.offsetWidth+'px');sbar.classList.add('closing');clearTimeout(sTimer);sTimer=setTimeout(()=>{sbar.hidden=true;sbar.classList.remove('closing')},220)}
+$('#openSearch').onclick=()=>(sbar.hidden||sbar.classList.contains('closing'))?openSearch():closeSearch();
 $('#qClose').onclick=closeSearch;
 {const dq=matchMedia('(min-width:701px)'),bar=document.querySelector('header .bar'),hdr=document.querySelector('header');const place=()=>{if(dq.matches){if(sbar.parentNode!==bar)bar.insertBefore(sbar,$('#openSearch'));sbar.hidden=false;sbar.classList.remove('closing')}else if(sbar.parentNode!==hdr){hdr.appendChild(sbar);if(!q.value)sbar.hidden=true}};q.addEventListener('input',()=>sbar.classList.toggle('has',!!q.value));place();dq.addEventListener('change',place)}
 let jumped=false;
@@ -1328,7 +1330,8 @@ function openSheet(){
   $('#sSend').href=wa(msg);
   $('#sheet').hidden=false;
 }
-$('#review').onclick=()=>{if(cart.length)openSheet()};
+$('#review').onclick=()=>{if(!cart.length)return;const n=$('#fName');if(!n.value.trim()){n.closest('label').classList.add('need');n.focus();n.scrollIntoView({block:'center',behavior:'smooth'});return}openSheet()};
+$('#fName').addEventListener('input',e=>{if(e.target.value.trim())e.target.closest('label').classList.remove('need')});
 const sClose=()=>$('#sheet').hidden=true;
 $('#sbd').onclick=sClose;$('#sBack').onclick=sClose;
 $('#lines').onclick=e=>{const b=e.target.closest('[data-edit]');if(!b)return;const o=cart.splice(+b.dataset.edit,1)[0];save();renderCart();sClose();closeC();
