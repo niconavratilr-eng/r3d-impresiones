@@ -578,6 +578,12 @@ dd{margin:0;color:var(--mute)}
 @media(min-width:701px) and (prefers-reduced-motion:reduce){.bar>.searchbar{transition:none}}
 .req{font-weight:400;color:var(--mute);font-size:13px}.needmsg{display:none;color:#d93025;font-size:13px;font-weight:600}label.need .needmsg{display:block}.form label.need input,.form label.need input:focus{outline:none;border-color:#d93025;box-shadow:inset 0 0 0 1px #d93025;animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .mig,.mfb{margin-top:0}.mig{background:linear-gradient(45deg,#f9a03f,#e1306c 50%,#8a3ab9)}.mfb{background:#1877f2}.mfb.soon{opacity:.55;cursor:default}.msup small{display:block;font-weight:500;color:var(--mute);font-size:13px}#mmenu{max-height:calc(100svh - 90px);overflow:auto;overscroll-behavior:contain}
+#catalogo .head h2::before{display:none}
+.catpanel .grp.blank,.grp.blank{visibility:hidden;position:static}
+a.tile{text-decoration:none;color:var(--ink)}
+@media(max-width:700px){.catwrap .ideaball{position:absolute;right:10px;bottom:10px;margin:0}}
+@media(min-width:701px) and (max-width:1099px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){.tiles{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}}
 </style>
 </head>
 <body>
@@ -619,7 +625,7 @@ dd{margin:0;color:var(--mute)}
     <div class="wrap">
       <div class="head"><div><h2>Elegí tu línea</h2><p class="sub">Cada rubro tiene sus propias piezas. Tocá una para ver solo esos productos.</p></div></div>
       <div class="tiles" id="tiles"></div>
-      <h3 class="also">También para oficios y emprendedores</h3>
+      <h3 class="also">¿Buscás algo único?</h3>
       <div class="wide" id="tiles2"></div>
     </div>
   </section>
@@ -662,7 +668,7 @@ dd{margin:0;color:var(--mute)}
     <div class="acc-body" id="medidaBody"><div class="acc-inner">
     <div class="wrap">
       <div>
-        <p>Diseñamos a medida para emprendedores, talleres y particulares: etiquetas en TPU con tu logo, herramientas para tu oficio, repuestos difíciles de conseguir. Cuando el PLA no alcanza, trabajamos con materiales técnicos como ASA y TPU.</p>
+        <p>Diseñamos a medida para particulares, talleres y emprendedores: figuras y regalos únicos, repuestos que no se consiguen, herramientas para tu oficio o lo que se te ocurra. Cuando el PLA no alcanza, trabajamos con materiales técnicos como ASA y TPU.</p>
         <ul style="margin-top:18px">
           <li><b>Contanos la idea</b><br>Una foto, un boceto o las medidas alcanzan.</li>
           <li><b>Te pasamos el diseño y el precio</b><br>Ves el modelo 3D antes de imprimir.</li>
@@ -804,19 +810,19 @@ const ICON = {
 };
 
 const LINEAS = [
-  {id:'personalizados', n:'Personalizados', d:'Con tu nombre y para cumpleaños', c:'#ec3f8c'},
+  {id:'personalizados', n:'Personalizados', d:'Con tu nombre, con tu logo y para cumpleaños', c:'#ec3f8c'},
   {id:'futbol', n:'Fútbol', d:'Escudos, mates y llaveros de tu club', c:'#1d8fe1'},
   {id:'juguetes', n:'Juguetes', d:'Articulados, antiestrés y llaveritos', c:'#e63946'},
   {id:'hogar', n:'Deco y hogar', d:'Jarrones, lámparas y Navidad', c:'#7b3fa8'},
   {id:'variedades', n:'Variedades', d:'Accesorios, soportes y más', c:'#0e9aa7'},
   {id:'plantas', n:'Plantas', d:'Macetas, hidroponía y compost', c:'#23944f'},
   {id:'mascotas', n:'Mascotas', d:'Collares con QR y platos altos', c:'#f2b705', t:'#24242c'},
-  {id:'oficios', n:'Oficios y talleres', d:'Cerámica, tejido y apicultura', c:'#d2602f', extra:true},
-  {id:'medida', n:'Productos a medida', d:'Etiquetas, sellos y repuestos para emprendedores', c:'#3a3a46', extra:true}
+  {id:'oficios', n:'Oficios y talleres', d:'Cerámica, tejido y apicultura', c:'#d2602f'}
 ];
+const MEDIDA = {id:'medida', n:'Productos a medida', d:'¿No está en el catálogo? Contanos tu idea y la diseñamos', c:'#3a3a46'};
 const L = Object.fromEntries(LINEAS.map(l=>[l.id,l]));
 const SUBS = {
-  personalizados:[{id:'nombre',n:'Con tu nombre'},{id:'cumple',n:'Cumpleaños'}],
+  personalizados:[{id:'nombre',n:'Con tu nombre'},{id:'logo',n:'Con tu logo'},{id:'cumple',n:'Cumpleaños'}],
   hogar:[{id:'deco',n:'Deco'},{id:'navidad',n:'Navidad'}],
   oficios:[{id:'ceramica',n:'Cerámica'},{id:'tejido',n:'Tejido'},{id:'apicultura',n:'Apicultura'}]
 };
@@ -905,7 +911,7 @@ const PRODUCTOS = [
    spec:S('PLA mate o seda','Flores secas y decoración','Según el tamaño','Ver cuadraditos','Color a elección','Listo en 3 a 5 días','Para flores secas; no lleva agua')},
   {id:'lampara-litofania', l:'hogar', sub:'deco', n:'Lámpara litofanía', d:'Apagada parece una pieza blanca; al encenderla aparece tu foto.', p:18000, k:'velador foto regalo',
    spec:S('PLA blanco','Regalo o velador','15 cm de alto','Base blanca o negra','Tu foto: la mandás por WhatsApp después del pedido','Lista en 5 a 7 días','Usar con luz LED de baja temperatura')},
-  {id:'bolas-navidad', l:'hogar', sub:'navidad', n:'Bolas navideñas con nombre x4', d:'Un adorno para cada uno de la familia.', p:12000, nuevo:true, k:'navidad arbol adorno',
+  {id:'bolas-navidad', l:'personalizados', sub:'nombre', n:'Bolas navideñas con nombre x4', d:'Un adorno para cada uno de la familia.', p:12000, nuevo:true, k:'navidad arbol adorno',
    pers:{label:'Nombres (separados por coma)',ph:'Mamá, Papá, Lola, Tito',max:120}, colors:['Rojo','Dorado','Blanco','Verde','Plateado'],
    spec:S('PLA','Adornar el árbol de Navidad','8 cm de diámetro','Ver cuadraditos','Un nombre en cada bola','Listas en 3 a 5 días','—')},
   {id:'arbol-mesa', l:'hogar', sub:'navidad', n:'Árbol de Navidad de mesa', d:'Árbol en capas para la mesa o el escritorio.', p:15000, k:'navidad arbolito',
@@ -965,13 +971,11 @@ const PRODUCTOS = [
    spec:S('PETG','Apicultura de aficionados','Medida Langstroth','Blanco, amarillo','A coordinar','A coordinar','Resiste sol y lluvia')},
   {id:'bisagra-colmena', l:'oficios', sub:'apicultura', n:'Bisagra para tapa de colmena', d:'La tapa queda a la altura justa y no ocupa lugar cuando apilás colmenas.', p:null, k:'abejas colmena tapa',
    spec:S('A definir (ASA o PETG)','Tapas de colmena','Para colmena Langstroth','Negro, blanco','A coordinar','A coordinar','Resiste sol y lluvia')},
-  /* A medida */
-  {id:'etiquetas-tpu', l:'medida', n:'Etiquetas en TPU con tu logo', d:'Flexibles, a dos colores, para bolsos, ropa y productos. Desde 100 unidades.', p:null, k:'logo marca emprendimiento',
+  /* Con tu logo */
+  {id:'etiquetas-tpu', l:'personalizados', sub:'logo', n:'Etiquetas en TPU con tu logo', d:'Flexibles, a dos colores, para bolsos, ropa y productos. Desde 100 unidades.', p:null, k:'logo marca emprendimiento',
    spec:S('TPU flexible a dos colores','Etiquetas para bolsos, ropa y productos','A medida','A elección','Tu logo','A coordinar según cantidad','Se cosen o se remachan')},
-  {id:'sello-logo', l:'medida', n:'Sello con tu logo', d:'Para marcar cerámica, cuero o packaging.', p:null, k:'marca emprendimiento',
+  {id:'sello-logo', l:'personalizados', sub:'logo', n:'Sello con tu logo', d:'Para marcar cerámica, cuero o packaging.', p:null, k:'marca emprendimiento',
    spec:S('PLA de alta definición','Marcar cerámica, cuero o packaging','A medida','—','Tu logo','Listo en 5 a 7 días','Lavar con agua')},
-  {id:'repuestos', l:'medida', n:'Repuestos a medida', d:'Esa pieza que se rompió y no se consigue: la medimos y la reproducimos.', p:null, k:'repuesto pieza rota',
-   spec:S('PLA, PETG, ASA o TPU según el uso','Reemplazar piezas difíciles de conseguir','A medida','A elección','Total','A coordinar','Según el material')}
 ];
 const P = Object.fromEntries(PRODUCTOS.map(p=>[p.id,p]));
 
@@ -1096,8 +1100,8 @@ if(!reduce) setInterval(()=>{if(!paused&&!document.hidden&&$('#modal').hidden)go
 /* ---------- líneas ---------- */
 const lin=$('#lineas');
 const tile=(l,w)=>`<button class="tile${w?' w':''}" data-line="${l.id}" style="--c:${l.c}"><div class="art">${ICON[l.id]}</div><div><h3>${l.n}</h3><span>${l.d}</span></div></button>`;
-$('#tiles').innerHTML = LINEAS.filter(l=>!l.extra).map(l=>tile(l)).join('');
-$('#tiles2').innerHTML = LINEAS.filter(l=>l.extra).map(l=>tile(l,true)).join('');
+$('#tiles').innerHTML = LINEAS.map(l=>tile(l)).join('');
+$('#tiles2').innerHTML = `<a class="tile w" href="#medida" style="--c:${MEDIDA.c}"><div class="art">${ICON.medida}</div><div><h3>${MEDIDA.n}</h3><span>${MEDIDA.d}</span></div></a>`;
 document.querySelectorAll('.tile[data-line]').forEach(t=>{
   const l=L[t.dataset.line];
   const on=()=>{lin.style.setProperty('--lc',l.c);lin.style.setProperty('--lt',l.t||'#fff');lin.classList.add('depth')};
@@ -1180,7 +1184,7 @@ function render(){
     grid.innerHTML=subs.map(sb=>{const g=list.filter(p=>p.sub===sb.id);return g.length?`<h3 class="grp">${sb.n}</h3>`+g.map(card).join(''):''}).join('');nameCards(grid);
   } else if(F.line==='all'&&!F.q.trim()){
     grid.innerHTML=LINEAS.map(l=>{const g=list.filter(p=>p.l===l.id);return g.length?`<h3 class="grp">${l.n}</h3>`+g.map(card).join(''):''}).join('');nameCards(grid);
-  } else fillCards(grid,list);
+  } else {fillCards(grid,list);if(!F.q.trim()&&list.length)grid.insertAdjacentHTML('afterbegin','<h3 class="grp blank" aria-hidden="true">&nbsp;</h3>')}
   const res=$('#results');
   if(F.q.trim()){res.hidden=false;res.textContent=list.length?`${list.length} resultado${list.length>1?'s':''} para "${F.q.trim()}"`:''}else res.hidden=true;
   if(!list.length)grid.innerHTML=`<div class="none"><b>No encontramos "${esc(F.q.trim())}".</b><br>Pero capaz lo podemos hacer: <a href="${wa(`Hola ${NEGOCIO.nombre}! Busco: ${F.q.trim()}`)}" target="_blank" rel="noopener">consultanos por WhatsApp</a>.</div>`;
@@ -1376,7 +1380,7 @@ function renderBody(){
     <small>${k?'La foto se actualiza con lo que elegís.':p.pers?'Lo vas a ver en el resumen antes de enviar el pedido.':'El color elegido queda anotado en tu pedido.'}</small></div>`:''}
   <div class="buyrow"><div class="qty"><button data-q="-1" aria-label="Uno menos">−</button><span>${st.qty}</span><button data-q="1" aria-label="Uno más">+</button></div><button class="btn" id="addBtn">${pr===null?'Agregar para consultar':'Agregar al pedido'}</button></div>
   <a class="ask" target="_blank" rel="noopener" href="${wa(`Hola ${NEGOCIO.nombre}! Tengo una consulta sobre: ${p.n}`)}">Preguntar por este producto</a>
-  ${p.pers||p.choose?`<a class="ask" target="_blank" rel="noopener" href="${wa(`Hola ${NEGOCIO.nombre}! Vi "${p.n}" y quiero algo distinto, a medida:`)}">¿Querés algo distinto? Pedilo a medida</a>`:''}
+  ${true?`<a class="ask" target="_blank" rel="noopener" href="${wa(`Hola ${NEGOCIO.nombre}! Vi "${p.n}" y quiero algo distinto, a medida:`)}">¿Querés algo distinto? Pedilo a medida</a>`:''}
   <dl>${Object.entries(p.spec).map(([kk,v])=>`<dt>${kk}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
   placePicker();
   const inp=$('#pText');if(inp){inp.value=st.text;inp.addEventListener('input',()=>{st.text=inp.value;['#track','#thumbs','#frame'].forEach(s=>setNames($(s),st.text))})}
