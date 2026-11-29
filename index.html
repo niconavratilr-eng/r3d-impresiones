@@ -584,6 +584,7 @@ a.tile{text-decoration:none;color:var(--ink)}
 @media(max-width:700px){.catwrap .ideaball{position:absolute;right:10px;bottom:10px;margin:0}}
 @media(min-width:701px) and (max-width:1099px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1100px){.tiles{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}}
+.tag.tagstock{left:auto;right:10px;background:#23944f;color:#fff}.add:disabled,#addBtn:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -1164,8 +1165,8 @@ function hScroller(row,bar){
 const priceTxt=p=>p.p===null&&!p.sizes?'<small>A cotizar</small>':p.sizes?`<small>desde</small> ${money(p.sizes[0].p)}`:money(p.p);
 const needsSheet=p=>!!(p.pers||p.sizes||p.choose||p.colors);
 const btnTxt=p=>p.choose?'Elegir equipo':p.p===null?'Consultar':p.pers?'Personalizar':p.sizes?'Elegir tamaño':p.colors?'Elegir color':'+ Agregar';
-const card=p=>`<article class="card" data-id="${p.id}" tabindex="0" aria-label="${esc(p.n)}"><div class="ph" style="--c:${L[p.l].c}">${p.fotos?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:art(p)}${p.nuevo?'<span class="tag">Nuevo</span>':''}</div>
-  <div class="info"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="buy"><span class="price">${priceTxt(p)}</span><button class="add" ${needsSheet(p)?'':`data-add="${p.id}"`}>${btnTxt(p)}</button></div></div></article>`;
+const card=p=>`<article class="card" data-id="${p.id}" tabindex="0" aria-label="${esc(p.n)}"><div class="ph" style="--c:${L[p.l].c}">${p.fotos?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:art(p)}${p.nuevo?'<span class="tag">Nuevo</span>':''}${p.stockN>0?'<span class="tag tagstock">En stock</span>':''}</div>
+  <div class="info"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="buy"><span class="price">${priceTxt(p)}</span>${p.agotado?'<button class="add" disabled>Sin stock</button>':`<button class="add" ${needsSheet(p)?'':`data-add="${p.id}"`}>${btnTxt(p)}</button>`}</div></div></article>`;
 const nameCards=el=>el.querySelectorAll('.card').forEach(c=>setNames(c,defaults(P[c.dataset.id]).text));
 function fillCards(el,list){el.innerHTML=list.map(card).join('');nameCards(el)}
 fillCards($('#newRow'),PRODUCTOS.filter(p=>p.nuevo));
@@ -1378,7 +1379,7 @@ function renderBody(){
     ${p.pers&&p.pers.fonts?`<div class="opt"><span>Tipografía</span><div class="chips">${FONTS.map((f,i)=>`<button class="chip ${i===st.font?'on':''}" data-font="${i}" style="font-family:'${f.k}'">${f.n}</button>`).join('')}</div></div>`:''}
     ${p.colors?`<div class="opt"><span>${p.colorLabel||'Color'} <em id="colorName">${p.colors[st.color]}</em></span><div class="swatches">${p.colors.map((n,i)=>`<button class="sq ${i===st.color?'on':''}" data-color="${i}" style="background:${hex(n)}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>`:''}
     <small>${k?'La foto se actualiza con lo que elegís.':p.pers?'Lo vas a ver en el resumen antes de enviar el pedido.':'El color elegido queda anotado en tu pedido.'}</small></div>`:''}
-  <div class="buyrow"><div class="qty"><button data-q="-1" aria-label="Uno menos">−</button><span>${st.qty}</span><button data-q="1" aria-label="Uno más">+</button></div><button class="btn" id="addBtn">${pr===null?'Agregar para consultar':'Agregar al pedido'}</button></div>
+  <div class="buyrow"><div class="qty"><button data-q="-1" aria-label="Uno menos">−</button><span>${st.qty}</span><button data-q="1" aria-label="Uno más">+</button></div><button class="btn" id="addBtn" ${p.agotado?'disabled':''}>${p.agotado?'Sin stock por ahora':pr===null?'Agregar para consultar':'Agregar al pedido'}</button></div>
   <a class="ask" target="_blank" rel="noopener" href="${wa(`Hola ${NEGOCIO.nombre}! Tengo una consulta sobre: ${p.n}`)}">Preguntar por este producto</a>
   ${true?`<a class="ask" target="_blank" rel="noopener" href="${wa(`Hola ${NEGOCIO.nombre}! Vi "${p.n}" y quiero algo distinto, a medida:`)}">¿Querés algo distinto? Pedilo a medida</a>`:''}
   <dl>${Object.entries(p.spec).map(([kk,v])=>`<dt>${kk}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
@@ -1539,7 +1540,35 @@ hdr.addEventListener('transitionend',joinCheck);isPhone.addEventListener('change
 
 renderCart();
 if(P[location.hash.slice(1)])openP(location.hash.slice(1),null);
+/* ---------- productos desde Notion: si el puente responde, Notion manda; si no, quedan los de arriba ---------- */
+(async()=>{try{
+  const r=await fetch('/.netlify/functions/productos');if(!r.ok)return;
+  const data=await r.json();if(!Array.isArray(data)||!data.length)return;
+  const LN={'Personalizados':'personalizados','Fútbol':'futbol','Juguetes':'juguetes','Deco y hogar':'hogar','Variedades':'variedades','Plantas':'plantas','Mascotas':'mascotas','Oficios y talleres':'oficios'};
+  const SN={'Con tu nombre':'nombre','Con tu logo':'logo','Cumpleaños':'cumple','Deco':'deco','Navidad':'navidad','Cerámica':'ceramica','Tejido':'tejido','Apicultura':'apicultura'};
+  const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const seen=new Set();
+  data.forEach(n=>{
+    const id=n.id||slug(n.nombre);if(!id||!n.visible)return;
+    const l=LN[n.linea];let p=P[id];
+    if(!p){if(!l||!n.nombre)return;p={id,l,n:n.nombre,d:'',p:null,spec:S((n.material||[]).join(' / ')||'A definir','—','—','—','—','Hecho a pedido','—')};PRODUCTOS.push(p);P[id]=p}
+    seen.add(id);
+    if(n.nombre)p.n=n.nombre;if(n.descripcion)p.d=n.descripcion;
+    if(l)p.l=l;
+    if(SUBS[p.l]){const sb=SN[n.sub];if(sb&&SUBS[p.l].some(x=>x.id===sb))p.sub=sb}else delete p.sub;
+    if(n.precio!=null){if(p.sizes&&p.sizes[0].p){const f=n.precio/p.sizes[0].p;if(f!==1)p.sizes.forEach(z=>z.p=Math.round(z.p*f/100)*100)}else p.p=n.precio}
+    else if(!p.sizes)p.p=null;
+    p.nuevo=!!n.nuevo;p.dest=!!n.destacado;
+    if(n.fotos&&n.fotos.length)p.fotos=n.fotos;
+    p.stockN=n.stock||0;p.agotado=n.estado==='Sin stock'&&!(p.stockN>0);
+  });
+  for(let i=PRODUCTOS.length-1;i>=0;i--)if(!seen.has(PRODUCTOS[i].id)){delete P[PRODUCTOS[i].id];PRODUCTOS.splice(i,1)}
+  PRODUCTOS.forEach(p=>{HAY[p.id]=norm([p.n,p.d,L[p.l].n,subName(p.l,p.sub),p.k||'',p.choose?CLUBES.map(c=>c.n).join(' '):'',Object.values(p.spec).join(' ')].join(' '))});
+  fillCards($('#newRow'),PRODUCTOS.filter(p=>p.nuevo));fillCards($('#destRow'),PRODUCTOS.filter(p=>p.dest));
+  render();if(typeof updFade==='function')updFade();
+}catch(e){console.warn('Notion no disponible, uso el catálogo de respaldo',e)}})();
 }
+
 </script>
 </body>
 </html>
