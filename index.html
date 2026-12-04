@@ -614,6 +614,45 @@ body.lockbg{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .drawer{height:calc(100svh - 74px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .drawer .items{flex:none;overflow:visible}
 }
+
+/* ===== rediseño 4/12: ¿qué buscás?, regalos para…, hacelo tuyo, también se puede ===== */
+.band.tight{padding-block:clamp(22px,3vw,40px)}
+#tipos+#regalos{padding-top:0}
+.vermas{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 16px;font:inherit;font-weight:600;min-height:40px}
+.circles{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.circles::-webkit-scrollbar{display:none}
+.circ{flex:none;width:84px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;color:var(--ink);cursor:pointer}
+.circ .ring{width:76px;height:76px;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 3px var(--bg),0 0 0 5px color-mix(in srgb,var(--c) 45%,transparent);background-image:repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,255,255,.14) 7px 8px)}
+.circ.star .ring{box-shadow:0 0 0 3px var(--bg),0 0 0 5px #ff5a1f}
+.circ .ring>svg{width:78%;height:78%}.circ .ring>img{width:100%;height:100%;object-fit:cover}
+.circ b{font-size:13px;font-weight:600;line-height:1.15;text-align:center}
+.circ:active .ring{transform:scale(.95)}
+.ocgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.ocgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.octile{position:relative;border:0;border-radius:18px;background:var(--c);color:var(--t);text-align:left;padding:14px 12px 0;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font:inherit;cursor:pointer;background-image:repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,255,255,.12) 7px 8px)}
+.octile.hoy{grid-column:1/-1;min-height:120px;flex-direction:row;align-items:center;padding:14px 16px}
+.octxt{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+.octxt b{font-size:17px;line-height:1.15}.octxt small{opacity:.85;font-size:13px}
+.octxt em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 8px;align-self:flex-start;margin-bottom:4px}
+.ocart{align-self:flex-end;width:86px;height:86px;margin:-6px -4px 0 0}
+.octile.hoy .ocart{width:110px;height:110px;margin:-10px -6px -14px 0}
+.ocart>svg,.ocart>img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.octile:active{transform:scale(.98)}
+.haz .hazbox{background:var(--soft);border-radius:22px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:center}
+@media(max-width:700px){.haz .hazbox{grid-template-columns:1fr;padding:16px}}
+.haztxt h2{margin:0 0 6px}.haztxt p{margin:0 0 12px;color:var(--mute)}
+.hazcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hazc{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.hazc .ph{width:100%;aspect-ratio:1;border-radius:14px;background:var(--c);display:grid;place-items:center;overflow:hidden;background-image:repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,255,255,.14) 7px 8px)}
+.hazc .ph>svg{width:92%;height:92%}
+.tambien{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media(max-width:700px){.tambien{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.tamb{display:flex;flex-direction:column;gap:4px;background:var(--bg);border-radius:16px;padding:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+.tamb span{font-size:24px}.tamb b{font-size:15px;line-height:1.2}.tamb small{color:var(--mute);font-size:13px;line-height:1.3}
+.results .pill{display:inline-flex;align-items:center;gap:8px;background:var(--acc,#ff5a1f);color:var(--accInk,#fff);border-radius:99px;padding:6px 6px 6px 14px;font-weight:700}
+.results .pill small{opacity:.8;font-weight:500}
+.results .pill button{border:0;background:rgba(255,255,255,.25);color:inherit;width:28px;height:28px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+.tag.tagtop{background:#ff5a1f;color:#fff}
 </style>
 </head>
 <body>
@@ -624,7 +663,7 @@ body.lockbg{position:fixed;left:0;right:0;width:100%;overflow:hidden}
       <span>R3D<small>Impresiones y modelados 3D</small></span>
     </a>
     <nav aria-label="Secciones">
-      <a href="#lineas">Líneas</a><a href="#destacados">Destacados</a><a href="#catalogo">Catálogo</a><a href="#medida">Tu idea</a><a href="#comprar">Cómo comprar</a>
+      <a href="#regalos">Regalos</a><a href="#catalogo">Catálogo</a><a href="#medida">Tu idea</a><a href="#comprar">Cómo comprar</a>
     </nav>
     <button class="searchbtn" id="openSearch" aria-label="Buscar productos" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
     <button class="cartbtn" id="openCart" aria-label="Abrir carrito">Carrito <b id="count">0</b></button>
@@ -639,7 +678,7 @@ body.lockbg{position:fixed;left:0;right:0;width:100%;overflow:hidden}
         <a class="mwa mig" id="mIg" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg><span><b>Instagram</b><small id="mIgUser"></small></span></a><a class="mwa mfb" id="mFb" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21z"/></svg><span><b>Facebook</b><small id="mFbInfo"></small></span></a><a class="mcontact" href="#contacto">Ver todos los datos de contacto</a>
       </div></div>
     </div>
-    <nav class="mlinks" aria-label="Secciones"><a href="#lineas">Líneas</a><a href="#vitrina">Destacados y lo nuevo</a><a href="#catalogo">Catálogo</a><a href="#medida">Tu idea</a><a href="#stl">Archivos STL</a><a href="#comprar">Cómo comprar</a><a href="#" id="mSupport" class="msup" target="_blank" rel="noopener">Atención al cliente <small>Escribinos por WhatsApp</small></a></nav>
+    <nav class="mlinks" aria-label="Secciones"><a href="#tipos">¿Qué buscás?</a><a href="#regalos">Regalos para…</a><a href="#vitrina">Favoritos y lo nuevo</a><a href="#lineas">Mundos</a><a href="#catalogo">Catálogo</a><a href="#medida">Tu idea</a><a href="#stl">Archivos STL</a><a href="#comprar">Cómo comprar</a><a href="#" id="mSupport" class="msup" target="_blank" rel="noopener">Atención al cliente <small>Escribinos por WhatsApp</small></a></nav>
   </div>
   <div class="searchbar" id="sbar" hidden><input id="q" type="search" placeholder="Buscar: maceta, vaso, escudo, collar…" autocomplete="off" aria-label="Buscar productos"><button class="x" id="qClose" aria-label="Cerrar búsqueda">×</button></div>
 </header>
@@ -651,25 +690,46 @@ body.lockbg{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     <div class="arrows"><button id="prev" aria-label="Anterior">‹</button><button id="next" aria-label="Siguiente">›</button></div>
   </section>
 
-  <section class="band" id="lineas">
+  <section class="band tight" id="tipos" aria-label="¿Qué buscás?">
     <div class="wrap">
-      <div class="head"><div><h2>Elegí tu línea</h2><p class="sub">Cada rubro tiene sus propias piezas. Tocá una para ver solo esos productos.</p></div></div>
-      <div class="tiles" id="tiles"></div>
-      <h3 class="also">¿Buscás algo único?</h3>
-      <div class="wide" id="tiles2"></div>
+      <div class="head sm"><div><h2>¿Qué buscás?</h2></div></div>
+      <div class="circles scrollrow" id="circles"></div>
+    </div>
+  </section>
+
+  <section class="band tight" id="regalos">
+    <div class="wrap">
+      <div class="head sm"><div><h2>Regalos para…</h2><p class="sub">Ideas listas según la fecha o la persona.</p></div></div>
+      <div class="ocgrid" id="ocgrid"></div>
     </div>
   </section>
 
   <section class="band" id="vitrina">
     <div class="wrap">
       <div class="shelf" id="destacados">
-        <div class="head sm"><div><h2>Destacados</h2><p class="sub">Las piezas que no pueden faltar.</p></div></div>
+        <div class="head sm"><div><h2 id="favTitle">Nuestros favoritos</h2><p class="sub" id="favSub">Los que más recomendamos para regalar.</p></div><button class="vermas" data-go="fav">Ver todos</button></div>
         <div class="rowwrap"><div class="row" id="destRow"></div><div class="hbar" id="hbar1" hidden><button class="hbtn lf" aria-label="Anteriores"></button><div class="htrack"><div class="hthumb"></div></div><button class="hbtn rt" aria-label="Siguientes"></button></div></div>
+      </div>
+      <div class="shelf haz" id="hacelo">
+        <div class="hazbox">
+          <div class="haztxt"><h2>Hacelo tuyo</h2><p>Elegís el producto, escribís el nombre y ves cómo queda antes de pedirlo. Mismo vaso, tres regalos distintos.</p><button class="btn" data-go="pers">Ver todo lo personalizable</button></div>
+          <div class="hazcards" id="hazCards"></div>
+        </div>
       </div>
       <div class="shelf" id="nuevo">
         <div class="head sm"><div><h2>Lo nuevo del taller</h2><p class="sub">Las últimas piezas que salieron de la impresora.</p></div></div>
         <div class="rowwrap"><div class="row" id="newRow"></div><div class="hbar" id="hbar2" hidden><button class="hbtn lf" aria-label="Anteriores"></button><div class="htrack"><div class="hthumb"></div></div><button class="hbtn rt" aria-label="Siguientes"></button></div></div>
       </div>
+    </div>
+  </section>
+
+  <section class="band" id="lineas">
+    <div class="wrap">
+      <div class="head"><div><h2>Explorá por mundo</h2><p class="sub">Tocá uno para ver solo esos productos.</p></div></div>
+      <div class="tiles" id="tiles"></div>
+      <h3 class="also">¿Sabías que también se puede imprimir…?</h3>
+      <div class="tambien" id="tambien"></div>
+      <div class="wide" id="tiles2"></div>
     </div>
   </section>
 
@@ -815,7 +875,7 @@ body.lockbg{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <script>
 {
 /* ====== DATOS DEL NEGOCIO: cambiá esto ====== */
-const NEGOCIO = {
+const NEGOCIO = {umami:'', 
   nombre: 'R3D',
   whatsapp: '5492657635560',   // 54 + 9 + característica + número, sin espacios ni signos
   alias: 'r3d.impresiones',
@@ -839,22 +899,49 @@ const ICON = {
   medida:'<svg viewBox="0 0 64 64"><path d="M8 30L30 8h22v22L30 52z" fill="#fff"/><circle cx="43" cy="18" r="5" fill="#3a3a46"/><path d="M22 34l8-8M28 40l8-8" stroke="#3a3a46" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>'
 };
 
+ICON.fiestas=ICON.personalizados;ICON.negocio=ICON.oficios;ICON.marca=ICON.personalizados;
 const LINEAS = [
-  {id:'personalizados', n:'Personalizados', d:'Con tu nombre, con tu logo y para cumpleaños', c:'#ec3f8c'},
   {id:'futbol', n:'Fútbol', d:'Escudos, mates y llaveros de tu club', c:'#1d8fe1'},
-  {id:'juguetes', n:'Juguetes', d:'Articulados, antiestrés y llaveritos', c:'#e63946'},
-  {id:'hogar', n:'Deco y hogar', d:'Jarrones, lámparas y Navidad', c:'#7b3fa8'},
-  {id:'variedades', n:'Variedades', d:'Accesorios, soportes y más', c:'#0e9aa7'},
-  {id:'plantas', n:'Plantas', d:'Macetas, hidroponía y compost', c:'#23944f'},
-  {id:'mascotas', n:'Mascotas', d:'Collares con QR y platos altos', c:'#f2b705', t:'#24242c'},
-  {id:'oficios', n:'Oficios y talleres', d:'Cerámica, tejido y apicultura', c:'#d2602f'}
+  {id:'hogar', n:'Hogar y deco', d:'Mates, chops, lámparas y adornos', c:'#7b3fa8'},
+  {id:'fiestas', n:'Fiestas y souvenirs', d:'Carteles, toppers y souvenirs con nombre', c:'#ec3f8c'},
+  {id:'mascotas', n:'Mascotas', d:'Chapitas con QR y platos altos', c:'#f2b705', t:'#24242c'},
+  {id:'plantas', n:'Plantas', d:'Macetas autorriego, hidroponía y compost', c:'#23944f'},
+  {id:'juguetes', n:'Juguetes', d:'Articulados, antiestrés y para pintar', c:'#e63946'},
+  {id:'negocio', n:'Para tu negocio', d:'Con tu logo y herramientas para talleres', c:'#d2602f'}
 ];
 const MEDIDA = {id:'medida', n:'Productos a medida', d:'¿No está en el catálogo? Contanos tu idea y la diseñamos', c:'#3a3a46'};
+/* tipos de producto: atajos (círculos) que juntan productos de todos los mundos */
+const TIPOS = [
+  {id:'pers', n:'Hacelo tuyo', ej:'vaso-chopero'},
+  {id:'mate', n:'Mates', ej:'mate-club', syn:'mate matecito porongo yerba'},
+  {id:'chop', n:'Chops', ej:'vaso-chopero', syn:'chop chopp chopera jarra vaso cervecero cerveza birra'},
+  {id:'llavero', n:'Llaveros', ej:'llaveros', syn:'llavero llaverito llaveritos'},
+  {id:'maceta', n:'Macetas y huerta', ej:'maceta-autorriego', syn:'maceta macetero plantera huerta cultivo'},
+  {id:'chapita', n:'Chapitas', ej:'collar-qr', syn:'chapita placa medalla identificador collar'},
+  {id:'deco', n:'Deco', ej:'lampara-litofania', syn:'decoracion adorno lampara velador'},
+  {id:'juguete', n:'Juguetes', ej:'dragon-articulado', syn:'juguete figura chicos niños'},
+  {id:'souvenir', n:'Souvenirs', ej:'souvenirs-cumple', syn:'souvenir recuerdo cumpleaños fiesta evento'},
+  {id:'herramienta', n:'Herramientas', ej:'sello-autocentrante', syn:'herramienta sello taller'},
+  {id:'util', n:'Útiles', ej:'portaauriculares', syn:'soporte accesorio organizador repuesto'}
+];
+const TP = Object.fromEntries(TIPOS.map(t=>[t.id,t]));
+/* ocasiones y destinatarios: "Regalos para…" (las de temporada se ordenan solas según el mes) */
+const OCASIONES = [
+  {id:'navidad', n:'Navidad y Reyes', d:'Para el arbolito', c:'#b3202a', ej:'bolas-navidad', meses:[11,12,1]},
+  {id:'padre', n:'Día del Padre', d:'Para papá', c:'#24242c', ej:'vaso-chopero', meses:[5,6]},
+  {id:'amigo', n:'Día del Amigo', d:'Para tus amigos', c:'#0e9aa7', ej:'mate', meses:[7]},
+  {id:'nino', n:'Día del Niño', d:'Para los chicos', c:'#e63946', ej:'dragon-articulado', meses:[7,8]},
+  {id:'madre', n:'Día de la Madre', d:'Para mamá', c:'#c2306f', ej:'lampara-litofania', meses:[9,10]},
+  {id:'cumple', n:'Cumpleaños', d:'Regalos y souvenirs', c:'#ec3f8c', ej:'cartel-cumple'},
+  {id:'futbolero', n:'Para futboleros', d:'Los colores de su club', c:'#1d8fe1', ej:'escudo-club'},
+  {id:'mascotero', n:'Para el que tiene mascota', d:'Chapitas y comederos', c:'#f2b705', t:'#24242c', ej:'collar-qr'},
+  {id:'emprendedor', n:'Para emprendedores', d:'Con tu logo', c:'#d2602f', ej:'etiquetas-tpu'},
+  {id:'barato', n:'Menos de $10.000', d:'Regalitos que suman', c:'#23944f', ej:'llavero-club'}
+];
+const OC = Object.fromEntries(OCASIONES.map(o=>[o.id,o]));
 const L = Object.fromEntries(LINEAS.map(l=>[l.id,l]));
 const SUBS = {
-  personalizados:[{id:'nombre',n:'Con tu nombre'},{id:'logo',n:'Con tu logo'},{id:'cumple',n:'Cumpleaños'}],
-  hogar:[{id:'deco',n:'Deco'},{id:'navidad',n:'Navidad'}],
-  oficios:[{id:'ceramica',n:'Cerámica'},{id:'tejido',n:'Tejido'},{id:'apicultura',n:'Apicultura'}]
+  negocio:[{id:'marca',n:'Con tu logo'},{id:'ceramica',n:'Cerámica'},{id:'tejido',n:'Tejido'},{id:'apicultura',n:'Apicultura'}]
 };
 const subName=(l,id)=>(SUBS[l]||[]).find(x=>x.id===id)?.n||'';
 
@@ -1007,12 +1094,65 @@ const PRODUCTOS = [
   {id:'sello-logo', l:'personalizados', sub:'logo', n:'Sello con tu logo', d:'Para marcar cerámica, cuero o packaging.', p:null, k:'marca emprendimiento',
    spec:S('PLA de alta definición','Marcar cerámica, cuero o packaging','A medida','—','Tu logo','Listo en 5 a 7 días','Lavar con agua')},
 ];
+/* mundo, subsección, tipo y ocasiones de cada producto (respaldo si Notion no los trae) */
+const TAX = {
+  'vaso-chopero':['hogar',null,'chop',['padre', 'cumple', 'amigo', 'navidad']],
+  'mate':['hogar',null,'mate',['padre', 'amigo', 'cumple', 'madre', 'navidad']],
+  'llaveros':['fiestas',null,'llavero',['cumple']],
+  'bolas-navidad':['hogar',null,'deco',['navidad']],
+  'souvenirs-cumple':['fiestas',null,'souvenir',['cumple']],
+  'topper-torta':['fiestas',null,'souvenir',['cumple']],
+  'cartel-cumple':['fiestas',null,'souvenir',['cumple']],
+  'sello-logo':['negocio','marca','herramienta',['emprendedor']],
+  'etiquetas-tpu':['negocio','marca','herramienta',['emprendedor']],
+  'escudo-club':['futbol',null,'deco',['futbolero', 'padre', 'navidad']],
+  'mate-club':['futbol',null,'mate',['futbolero', 'padre', 'amigo', 'navidad']],
+  'llavero-club':['futbol',null,'llavero',['futbolero', 'cumple']],
+  'dragon-articulado':['juguetes',null,'juguete',['nino', 'cumple', 'navidad']],
+  'antiestres':['juguetes',null,'juguete',['nino']],
+  'figuras-pintar':['juguetes',null,'juguete',['nino', 'cumple']],
+  'llaveritos-juegos':['juguetes',null,'llavero',['nino']],
+  'jarron':['hogar',null,'deco',['madre']],
+  'lampara-litofania':['hogar',null,'deco',['madre', 'cumple', 'navidad']],
+  'arbol-mesa':['hogar',null,'deco',['navidad']],
+  'portaauriculares':['hogar',null,'util',['padre']],
+  'acelerador-moto':['hogar',null,'util',['padre']],
+  'macetas':['plantas',null,'maceta',['madre']],
+  'maceta-autorriego':['plantas',null,'maceta',['madre']],
+  'torre-hidroponia':['plantas',null,'maceta',[]],
+  'compostera':['plantas',null,'maceta',[]],
+  'collar-qr':['mascotas',null,'chapita',['mascotero']],
+  'platos-altos':['mascotas',null,'util',['mascotero']],
+  'paletas':['negocio','ceramica','herramienta',['emprendedor']],
+  'sellos-dibujos':['negocio','ceramica','herramienta',['emprendedor']],
+  'tapon-sal':['negocio','ceramica','herramienta',['emprendedor']],
+  'base-retorneado':['negocio','ceramica','herramienta',['emprendedor']],
+  'redondear':['negocio','ceramica','herramienta',['emprendedor']],
+  'sello-autocentrante':['negocio','ceramica','herramienta',['emprendedor']],
+  'base-rayar':['negocio','ceramica','herramienta',['emprendedor']],
+  'bisagra-colmena':['negocio','apicultura','herramienta',[]],
+  'colmena-petg':['negocio','apicultura','herramienta',[]],
+  'trampa-polen':['negocio','apicultura','herramienta',[]],
+  'alimentador':['negocio','apicultura','herramienta',[]],
+  'ovillador':['negocio','tejido','herramienta',[]]
+};
+/* productos que existían con las líneas viejas: si no están en TAX, se ubican por su línea anterior */
+const VIEJA={personalizados:'fiestas',variedades:'hogar',oficios:'negocio'};
+const VIEJASUB={nombre:null,logo:'marca',cumple:null,deco:null,navidad:null};
+function clasificar(p){const t=TAX[p.id];
+  if(t){p.l=t[0];p.sub=t[1]||undefined;p.t=t[2];p.oc=t[3].slice()}
+  else{if(VIEJA[p.l])p.l=VIEJA[p.l];if(p.sub in VIEJASUB)p.sub=VIEJASUB[p.sub]||undefined;p.oc=p.oc||[]}
+  if(!L[p.l])p.l='hogar';if(p.sub&&!(SUBS[p.l]||[]).some(x=>x.id===p.sub))delete p.sub}
+PRODUCTOS.forEach(clasificar);
+const isPers=p=>!!(p.pers||p.choose||(p.sub==='marca'));
+const ocOK=(p,o)=>o==='barato'?(p.sizes?p.sizes[0].p:p.p)!=null&&(p.sizes?p.sizes[0].p:p.p)<10000:(p.oc||[]).includes(o);
+const ev=(n,d)=>{try{window.umami&&window.umami.track(n,d)}catch(e){}};
 const P = Object.fromEntries(PRODUCTOS.map(p=>[p.id,p]));
 
 const SLIDES = [
-  {c:'#b3202a', t:'#fff', h:'Navidad en 3D', p:'Bolas con el nombre de cada uno, arbolitos de mesa y regalos personalizados.', cta:'Ver Navidad', go:'hogar', sub:'navidad', art:'tree'},
-  {c:'#24242c', t:'#fff', h:'Diseñamos e imprimimos en 3D', p:'Piezas útiles y lindas, hechas capa por capa en nuestro taller.', cta:'Ver catálogo', go:'all', art:'vase'},
-  {c:'#ec3f8c', t:'#fff', h:'Con tu nombre', p:'Vasos, mates, llaveros y carteles. Mirá cómo queda antes de pedirlo.', cta:'Ver personalizados', go:'personalizados', art:'mug'},
+  {c:'#24242c', t:'#fff', h:'Lo imaginás, lo imprimimos', p:'Mates, chops, macetas, regalos con tu nombre y piezas a medida, hechos capa por capa en San Luis.', cta:'Ver ideas para regalar', go:'#regalos', art:'vase'},
+  {c:'#b3202a', t:'#fff', h:'Navidad en 3D', p:'Bolas con el nombre de cada uno, arbolitos de mesa y regalos personalizados.', cta:'Ver regalos de Navidad', go:'oc:navidad', art:'tree'},
+  {c:'#ec3f8c', t:'#fff', h:'Con tu nombre', p:'Vasos, mates, llaveros y carteles. Mirá cómo queda antes de pedirlo.', cta:'Ver todo lo personalizable', go:'pers', art:'mug'},
   {c:'#1d8fe1', t:'#fff', h:'Los colores de tu club', p:'Escudos, mates y llaveros de tu equipo, en relieve y a color.', cta:'Ver fútbol', go:'futbol', art:'ball'},
   {c:'#23944f', t:'#fff', h:'Para tus plantas', p:'Torres de hidroponía, macetas autorriego y composteras.', cta:'Ver plantas', go:'plantas', art:'pot'}
 ];
@@ -1113,7 +1253,7 @@ $('#printerBox').innerHTML=printer();
 
 /* ---------- carrusel ---------- */
 $('#slides').innerHTML = SLIDES.map((s,i)=>`<div class="slide" style="--c:${s.c};--t:${s.t}" aria-label="${i+1} de ${SLIDES.length}">
-  <div class="txt"><h1>${s.h}</h1><p>${s.p}</p><a class="btn" href="#catalogo" data-go="${s.go}" ${s.sub?`data-sub="${s.sub}"`:''}>${s.cta}</a></div>
+  <div class="txt"><h1>${s.h}</h1><p>${s.p}</p><a class="btn" href="${s.go.startsWith('#')?s.go:'#catalogo'}" ${s.go.startsWith('#')?'':`data-go="${s.go}"`}>${s.cta}</a></div>
   <div style="color:rgba(255,255,255,.92);height:100%;display:flex;align-items:end">${layered(s.art)}</div></div>`).join('');
 $('#dots').innerHTML = SLIDES.map((_,i)=>`<button aria-label="Ir a ${i+1}"></button>`).join('');
 const slides=$('#slides'), dots=[...$('#dots').children];
@@ -1125,7 +1265,35 @@ dots.forEach((d,i)=>d.onclick=()=>goSlide(i));
 $('#prev').onclick=()=>goSlide(cur-1);$('#next').onclick=()=>goSlide(cur+1);
 let paused=false;
 slides.addEventListener('pointerenter',()=>paused=true);slides.addEventListener('pointerleave',()=>paused=false);
-if(!reduce) setInterval(()=>{if(!paused&&!document.hidden&&$('#modal').hidden)goSlide(cur+1)},6000);
+/* sin pase automático: la gente lee a su ritmo y desliza si quiere (Baymard recomienda evitar carruseles que rotan solos) */
+
+/* ---------- inicio: ¿qué buscás?, regalos para…, hacelo tuyo ---------- */
+const ejDe=(ej,f)=>P[ej]&&f(P[ej])?P[ej]:PRODUCTOS.find(f);
+const thumb=p=>p.fotos?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:art(p);
+function renderInicio(){
+  $('#circles').innerHTML=TIPOS.map(t=>{const f=t.id==='pers'?isPers:(p=>p.t===t.id);const ex=ejDe(t.ej,f);if(!ex)return'';
+    return `<button class="circ${t.id==='pers'?' star':''}" data-go="${t.id==='pers'?'pers':'tipo:'+t.id}"><span class="ring" style="--c:${L[ex.l].c}">${thumb(ex)}</span><b>${t.n}</b></button>`}).join('');
+  $('#circles').querySelectorAll('.circ').forEach(c=>setNames(c,'Tu nombre'));
+  const mes=new Date().getMonth()+1;
+  const temp=OCASIONES.filter(o=>o.meses&&o.meses.includes(mes)), resto=OCASIONES.filter(o=>!o.meses);
+  $('#ocgrid').innerHTML=[...temp,...resto].filter(o=>PRODUCTOS.some(p=>ocOK(p,o.id))).slice(0,temp.length?5:4).map((o,i)=>{const ex=ejDe(o.ej,p=>ocOK(p,o.id));
+    return `<button class="octile${i===0&&temp.length?' hoy':''}" data-go="oc:${o.id}" style="--c:${o.c};--t:${o.t||'#fff'}"><span class="octxt">${i===0&&temp.length?'<em>Se viene</em>':''}<b>${o.n}</b><small>${o.d}</small></span><span class="ocart">${thumb(ex)}</span></button>`}).join('');
+  $('#ocgrid').querySelectorAll('.octile').forEach(c=>setNames(c,'Tu nombre'));
+  const v=P['vaso-chopero'];
+  if(v){$('#hazCards').innerHTML=[['Carlos',0,0],['Sofi',2,1],['Mati',1,2]].map(([n,c,f])=>`<div class="hazc"><div class="ph" style="--c:${L[v.l].c}">${art(v,{text:n,color:c,font:f})}</div><span>${n}</span></div>`).join('');
+    $('#hazCards').querySelectorAll('.hazc').forEach((el,i)=>setNames(el,['Carlos','Sofi','Mati'][i]))}
+  else $('#hacelo').hidden=true;
+  $('#tambien').innerHTML=[['🔧','Repuestos que no se consiguen','La perilla del horno, el clip de la persiana, la tapa que se rompió.'],['🏺','Herramientas para tu oficio','Sellos, guías y piezas para cerámica, tejido o apicultura.'],['🧩','Maquetas y prototipos','Tu idea en la mano antes de fabricarla en serie.'],['🎁','Figuras y regalos únicos','Tu mascota, un personaje o lo que se te ocurra.']]
+    .map(([i,t,d])=>`<a class="tamb" href="#medida"><span>${i}</span><b>${t}</b><small>${d}</small></a>`).join('');
+}
+function updFav(){
+  const top=PRODUCTOS.some(p=>(p.vend||0)>=3);
+  const list=top?[...PRODUCTOS].filter(p=>(p.vend||0)>0||p.dest).sort((a,b)=>(b.vend||0)-(a.vend||0)):PRODUCTOS.filter(p=>p.dest);
+  $('#favTitle').textContent=top?'Lo más pedido':'Nuestros favoritos';
+  $('#favSub').textContent=top?'Lo que más eligen nuestros clientes.':'Los que más recomendamos para regalar.';
+  fillCards($('#destRow'),list);
+}
+renderInicio();
 
 /* ---------- líneas ---------- */
 const lin=$('#lineas');
@@ -1194,25 +1362,27 @@ function hScroller(row,bar){
 const priceTxt=p=>p.p===null&&!p.sizes?'<small>A cotizar</small>':p.sizes?`<small>desde</small> ${money(p.sizes[0].p)}`:money(p.p);
 const needsSheet=p=>!!(p.pers||p.sizes||p.choose||p.colors);
 const btnTxt=p=>p.choose?'Elegir equipo':p.p===null?'Consultar':p.pers?'Personalizar':p.sizes?'Elegir tamaño':p.colors?'Elegir color':'+ Agregar';
-const card=p=>`<article class="card" style="--lc:${L[p.l].c}" data-id="${p.id}" tabindex="0" aria-label="${esc(p.n)}"><div class="ph" style="--c:${L[p.l].c}">${p.fotos?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:art(p)}${p.nuevo?'<span class="tag">Nuevo</span>':''}${p.stockN>0?'<span class="tag tagstock">En stock</span>':''}</div>
+const card=p=>`<article class="card" style="--lc:${L[p.l].c}" data-id="${p.id}" tabindex="0" aria-label="${esc(p.n)}"><div class="ph" style="--c:${L[p.l].c}">${p.fotos?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:art(p)}${(p.vend||0)>=3?'<span class="tag tagtop">Lo más pedido</span>':p.nuevo?'<span class="tag">Nuevo</span>':''}${p.stockN>0?'<span class="tag tagstock">En stock</span>':''}</div>
   <div class="info"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="buy"><span class="price">${priceTxt(p)}</span>${p.agotado?'<button class="add" disabled>Sin stock</button>':`<button class="add" ${needsSheet(p)?'':`data-add="${p.id}"`}>${btnTxt(p)}</button>`}</div></div></article>`;
 const nameCards=el=>el.querySelectorAll('.card').forEach(c=>setNames(c,defaults(P[c.dataset.id]).text));
 function fillCards(el,list){el.innerHTML=list.map(card).join('');nameCards(el)}
 fillCards($('#newRow'),PRODUCTOS.filter(p=>p.nuevo));
-fillCards($('#destRow'),PRODUCTOS.filter(p=>p.dest));
+updFav();
 hScroller($('#destRow'),$('#hbar1'));hScroller($('#newRow'),$('#hbar2'));
 
 /* buscador tolerante: sin tildes, s/c/z, b/v, ll/y, h muda, plurales */
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/c([ei])/g,'s$1').replace(/z/g,'s').replace(/qu/g,'k').replace(/c/g,'k').replace(/v/g,'b').replace(/ll/g,'y').replace(/h/g,'').replace(/(.)\1+/g,'$1');
-const HAY=Object.fromEntries(PRODUCTOS.map(p=>[p.id,norm([p.n,p.d,L[p.l].n,subName(p.l,p.sub),p.k||'',p.choose?CLUBES.map(c=>c.n).join(' '):'',Object.values(p.spec).join(' ')].join(' '))]));
+const APODOS='xeneize bostero millonario millo gallina academia rojo diablo cuervo ciclon pincha lobo fortin globo leproso canalla matador pirata granate taladro bicho';
+const hayTxt=p=>norm([p.n,p.d,L[p.l].n,subName(p.l,p.sub),p.k||'',p.t&&TP[p.t]?TP[p.t].n+' '+(TP[p.t].syn||''):'',(p.oc||[]).map(o=>OC[o]?OC[o].n:'').join(' '),isPers(p)?'personalizado personalizable con tu nombre':'',p.choose?CLUBES.map(c=>c.n).join(' ')+' '+APODOS:'',Object.values(p.spec).join(' ')].join(' '));
+const HAY=Object.fromEntries(PRODUCTOS.map(p=>[p.id,hayTxt(p)]));
 /* si no hay resultados exactos, acepta errores de tipeo (1 letra en palabras cortas, 2 en largas) */
 function lev(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
 function fuzzyHas(hay,w){if(w.length<4)return hay.includes(w);const tol=w.length>=5?2:1;
   return hay.split(/[^a-z0-9ñ]+/).some(t=>t&&t[0]===w[0]&&(lev(w,t)<=tol||(t.length>w.length+1&&lev(w,t.slice(0,w.length+1))<=tol)))}
-let F={line:'all',sub:'all',q:''};
+let F={line:'all',sub:'all',q:'',tipo:null,oc:null,pers:false,fav:false};
 function render(){
   const words=norm(F.q).split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/e?s$/,''):w);
-  const inF=p=>(F.line==='all'||p.l===F.line)&&(F.sub==='all'||p.sub===F.sub);
+  const inF=p=>(F.line==='all'||p.l===F.line)&&(F.sub==='all'||p.sub===F.sub)&&(!F.tipo||p.t===F.tipo)&&(!F.oc||ocOK(p,F.oc))&&(!F.pers||isPers(p))&&(!F.fav||p.dest);
   let list=PRODUCTOS.filter(p=>inF(p)&&words.every(w=>HAY[p.id].includes(w))), parecido=false;
   if(!list.length&&words.length){list=PRODUCTOS.filter(p=>inF(p)&&words.every(w=>fuzzyHas(HAY[p.id],w)));parecido=list.length>0;
     const sc=p=>words.reduce((a,w)=>a+Math.min(...HAY[p.id].split(/[^a-z0-9ñ]+/).filter(Boolean).map(t=>Math.min(lev(w,t),lev(w,t.slice(0,w.length+1))))),0);list=list.map(p=>[sc(p),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
@@ -1223,8 +1393,11 @@ function render(){
     grid.innerHTML=LINEAS.map(l=>{const g=list.filter(p=>p.l===l.id);return g.length?`<h3 class="grp">${l.n}</h3>`+g.map(card).join(''):''}).join('');nameCards(grid);
   } else {fillCards(grid,list);if(!F.q.trim()&&list.length)grid.insertAdjacentHTML('afterbegin','<h3 class="grp blank" aria-hidden="true">&nbsp;</h3>')}
   const res=$('#results');
-  if(F.q.trim()){res.hidden=false;res.textContent=!list.length?'':parecido?`No encontramos "${F.q.trim()}" tal cual. Te mostramos lo más parecido:`:`${list.length} resultado${list.length>1?'s':''} para "${F.q.trim()}"`}else res.hidden=true;
-  if(!list.length)grid.innerHTML=`<div class="none"><b>No encontramos "${esc(F.q.trim())}".</b><br>Pero capaz lo podemos hacer: <a href="${wa(`Hola ${NEGOCIO.nombre}! Busco: ${F.q.trim()}`)}" target="_blank" rel="noopener">consultanos por WhatsApp</a>.</div>`;
+  const at=F.tipo?TP[F.tipo].n:F.oc?'Regalos: '+OC[F.oc].n:F.pers?'Hacelo tuyo: todo lo personalizable':F.fav?'Nuestros favoritos':'';
+  if(F.q.trim()){res.hidden=false;res.textContent=!list.length?'':parecido?`No encontramos "${F.q.trim()}" tal cual. Te mostramos lo más parecido:`:`${list.length} resultado${list.length>1?'s':''} para "${F.q.trim()}"`}
+  else if(at){res.hidden=false;res.innerHTML=`<span class="pill">${esc(at)} <small>(${list.length})</small><button id="clrAt" aria-label="Quitar filtro">×</button></span>`;$('#clrAt').onclick=()=>{F.tipo=null;F.oc=null;F.pers=false;F.fav=false;render()}}
+  else res.hidden=true;
+  if(!list.length)grid.innerHTML=`<div class="none"><b>No encontramos "${esc(F.q.trim())}".</b><br>Pero capaz lo podemos hacer a medida: <a href="${wa(`Hola ${NEGOCIO.nombre}! Busco: ${F.q.trim()}`)}" target="_blank" rel="noopener">consultanos por WhatsApp</a>.<br><br>Mientras tanto, mirá nuestros favoritos:</div>`+PRODUCTOS.filter(p=>p.dest).slice(0,6).map(card).join('');
   renderChips();
   const l=L[F.line];
   document.documentElement.style.setProperty('--acc',l?l.c:'#ff5a1f');
@@ -1234,6 +1407,10 @@ function render(){
   const on=$('#chips .chip.on');if(on){const row=$('#chips'),l=on.offsetLeft-row.offsetLeft,r=l+on.offsetWidth;if(l<row.scrollLeft+40)row.scrollLeft=Math.max(0,l-40);else if(r>row.scrollLeft+row.clientWidth-40)row.scrollLeft=r-row.clientWidth+40}requestAnimationFrame(()=>typeof updFade==='function'&&updFade());
 }
 function filter(line,sub){F.line=line;F.sub=sub||'all';render()}
+/* atajos: 'pers', 'fav', 'tipo:mate', 'oc:navidad' o un mundo */
+function go(g){F.q='';if(q)q.value='';F.tipo=null;F.oc=null;F.pers=false;F.fav=false;F.line='all';F.sub='all';
+  if(g==='pers')F.pers=true;else if(g==='fav')F.fav=true;else if(g&&g.startsWith('tipo:'))F.tipo=g.slice(5);else if(g&&g.startsWith('oc:'))F.oc=g.slice(3);else if(g&&g!=='all')F.line=g;
+  render();ev('atajo',{a:g});const c=$('#catalogo');if(c)c.scrollIntoView({behavior:reduce?'auto':'smooth'})}
 /* botones de líneas + menú desplegable de subsecciones (flota encima: los productos no se mueven) */
 function renderChips(){
   $('#chips').innerHTML=`<button class="chip ${F.line==='all'?'on':''}" data-f="all">Todo</button>`+LINEAS.map(l=>{
@@ -1255,7 +1432,7 @@ function closeDD(){clearTimeout(ddTimer);dd.hidden=true;ddFor=null}
 const laterClose=()=>{clearTimeout(ddTimer);ddTimer=setTimeout(closeDD,350)};
 $('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;
   const f=c.dataset.f;
-  if(f!==F.line){filter(f);const nc=$(`#chips [data-f="${f}"]`);if(SUBS[f])openDD(nc);else closeDD()}
+  if(f!==F.line){filter(f);ev('chip_mundo',{m:f});const nc=$(`#chips [data-f="${f}"]`);if(SUBS[f])openDD(nc);else closeDD()}
   else if(SUBS[f]){dd.hidden?openDD(c):closeDD()}});
 $('#chips').addEventListener('pointerover',e=>{const c=e.target.closest('.chip');if(c&&c.dataset.f===F.line&&SUBS[F.line]&&e.pointerType==='mouse')openDD(c)});
 $('#chips').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')laterClose()});
@@ -1273,9 +1450,9 @@ $('#openSearch').onclick=()=>(sbar.hidden||sbar.classList.contains('closing'))?o
 $('#qClose').onclick=closeSearch;
 {const dq=matchMedia('(min-width:701px)'),bar=document.querySelector('header .bar'),hdr=document.querySelector('header');const place=()=>{if(dq.matches){if(sbar.parentNode!==bar)bar.insertBefore(sbar,$('#openSearch'));sbar.hidden=false;sbar.classList.remove('closing')}else if(sbar.parentNode!==hdr){hdr.appendChild(sbar);if(!q.value)sbar.hidden=true}};q.addEventListener('input',()=>sbar.classList.toggle('has',!!q.value));place();dq.addEventListener('change',place)}
 let jumped=false;
-q.addEventListener('input',()=>{F.q=q.value;if(F.q&&F.line!=='all'){F.line='all';F.sub='all'}render();
+q.addEventListener('input',()=>{F.q=q.value;if(F.q){F.line='all';F.sub='all';F.tipo=null;F.oc=null;F.pers=false;F.fav=false}render();clearTimeout(q.evT);if(F.q.trim().length>2)q.evT=setTimeout(()=>ev('busqueda',{q:F.q.trim(),sin_resultados:!document.querySelector('#grid .card')}),1200);
   const r=$('#catalogo').getBoundingClientRect();if(F.q&&!jumped&&(r.top>innerHeight*.6||r.bottom<0)){jumped=true;$('#catalogo').scrollIntoView()}if(!F.q)jumped=false});
-document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>filter(a.dataset.go,a.dataset.sub)));
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();go(a.dataset.go)});
 initBar();
 render();
 $('#chips').addEventListener('scroll',updFade,{passive:true});addEventListener('resize',updFade);updFade();
@@ -1322,7 +1499,7 @@ function details(o){
   if(p.colors)a.push((p.colorLabel||'Color')+': '+p.colors[o.color]);
   return a;
 }
-function addLine(o){
+function addLine(o){ev('agregar_carrito',{id:o.id,cant:o.qty});
   const key=[o.id,o.size,o.text,o.font,o.color,o.club||''].join('|');
   const ex=cart.find(x=>x.key===key);
   if(ex)ex.qty+=o.qty;else cart.push({...o,key});
@@ -1384,7 +1561,7 @@ function openSheet(){
 /* el pedido también entra solo a Notion (Cola de producción) */
 let orderCode='',sentCodes=new Set();
 $('#sSend').addEventListener('click',()=>{
-  if(!orderCode||sentCodes.has(orderCode))return;sentCodes.add(orderCode);
+  if(!orderCode||sentCodes.has(orderCode))return;sentCodes.add(orderCode);ev('enviar_whatsapp',{items:cart.length});
   const body=JSON.stringify({codigo:orderCode,nombre:$('#fName').value.trim(),entrega:$('#fShip').value,pago:$('#fPay').value,nota:$('#fNote').value.trim(),
     items:cart.map(o=>({id:o.id,nombre:P[o.id].n,cantidad:o.qty,unitario:unit(o),detalles:details(o)}))});
   try{fetch('/.netlify/functions/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{})}catch(e){}
@@ -1483,7 +1660,7 @@ function fly(from,to,html,text,dur){
 }
 const visible=el=>{if(!el||!el.isConnected)return false;const r=el.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight};
 function openP(id,fromPh,preset){
-  const p=P[id];if(!p)return;
+  const p=P[id];if(!p)return;ev('ver_producto',{id,mundo:p.l,tipo:p.t||''});
   st={id,...defaults(p),...(preset||{})};if(st.size==null&&p.sizes)st.size=0;
   picker=null;$('#pickSlot').innerHTML='';
   gi=0;renderBody();renderGallery();
@@ -1589,23 +1766,25 @@ function joinCheck(){
 addEventListener('scroll',joinCheck,{passive:true});addEventListener('resize',joinCheck);
 hdr.addEventListener('transitionend',joinCheck);isPhone.addEventListener('change',joinCheck);joinCheck();
 
+if(NEGOCIO.umami){const u=document.createElement('script');u.defer=true;u.src='https://cloud.umami.is/script.js';u.dataset.websiteId=NEGOCIO.umami;document.head.appendChild(u)}
 renderCart();
 if(P[location.hash.slice(1)])openP(location.hash.slice(1),null);
 /* ---------- productos desde Notion: si el puente responde, Notion manda; si no, quedan los de arriba ---------- */
 (async()=>{try{
   const r=await fetch('/.netlify/functions/productos');if(!r.ok)return;
   const data=await r.json();if(!Array.isArray(data)||!data.length)return;
-  const LN={'Personalizados':'personalizados','Fútbol':'futbol','Juguetes':'juguetes','Deco y hogar':'hogar','Variedades':'variedades','Plantas':'plantas','Mascotas':'mascotas','Oficios y talleres':'oficios'};
-  const SN={'Con tu nombre':'nombre','Con tu logo':'logo','Cumpleaños':'cumple','Deco':'deco','Navidad':'navidad','Cerámica':'ceramica','Tejido':'tejido','Apicultura':'apicultura'};
+  const LN={'Personalizados':'fiestas','Fútbol':'futbol','Juguetes':'juguetes','Deco y hogar':'hogar','Variedades':'hogar','Plantas':'plantas','Mascotas':'mascotas','Oficios y talleres':'negocio'};
+  const MN=Object.fromEntries(LINEAS.map(l=>[l.n,l.id])), TN=Object.fromEntries(TIPOS.map(t=>[t.n,t.id])), ON=Object.fromEntries(OCASIONES.map(o=>[o.n,o.id]));
+  const SN={'Con tu nombre':'nombre','Con tu logo':'marca','Cumpleaños':'cumple','Deco':'deco','Navidad':'navidad','Cerámica':'ceramica','Tejido':'tejido','Apicultura':'apicultura'};
   const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const seen=new Set();
   data.forEach(n=>{
     const id=n.id||slug(n.nombre);if(!id||!n.visible)return;
-    const l=LN[n.linea];let p=P[id];
-    if(!p){if(!l||!n.nombre)return;p={id,l,n:n.nombre,d:'',p:null,spec:S((n.material||[]).join(' / ')||'A definir','—','—','—','—','Hecho a pedido','—')};PRODUCTOS.push(p);P[id]=p}
+    const l=MN[n.mundo]||LN[n.linea];let p=P[id];
+    if(!p){if(!l||!n.nombre)return;p={id,l,n:n.nombre,d:'',p:null,oc:[],spec:S((n.material||[]).join(' / ')||'A definir','—','—','—','—','Hecho a pedido','—')};PRODUCTOS.push(p);P[id]=p}
     seen.add(id);
     if(n.nombre)p.n=n.nombre;if(n.descripcion)p.d=n.descripcion;
-    if(l)p.l=l;
+    if(MN[n.mundo])p.l=MN[n.mundo];if(TN[n.tipo])p.t=TN[n.tipo];if(n.ocasiones&&n.ocasiones.length)p.oc=n.ocasiones.map(x=>ON[x]).filter(Boolean);p.vend=n.vendidos||0;
     if(SUBS[p.l]){const sb=SN[n.sub];if(sb&&SUBS[p.l].some(x=>x.id===sb))p.sub=sb}else delete p.sub;
     if(n.precio!=null){if(p.sizes&&p.sizes[0].p){const f=n.precio/p.sizes[0].p;if(f!==1)p.sizes.forEach(z=>z.p=Math.round(z.p*f/100)*100)}else p.p=n.precio}
     else if(!p.sizes)p.p=null;
@@ -1614,8 +1793,8 @@ if(P[location.hash.slice(1)])openP(location.hash.slice(1),null);
     p.stockN=n.stock||0;p.agotado=n.estado==='Sin stock'&&!(p.stockN>0);
   });
   for(let i=PRODUCTOS.length-1;i>=0;i--)if(!seen.has(PRODUCTOS[i].id)){delete P[PRODUCTOS[i].id];PRODUCTOS.splice(i,1)}
-  PRODUCTOS.forEach(p=>{HAY[p.id]=norm([p.n,p.d,L[p.l].n,subName(p.l,p.sub),p.k||'',p.choose?CLUBES.map(c=>c.n).join(' '):'',Object.values(p.spec).join(' ')].join(' '))});
-  fillCards($('#newRow'),PRODUCTOS.filter(p=>p.nuevo));fillCards($('#destRow'),PRODUCTOS.filter(p=>p.dest));
+  PRODUCTOS.forEach(p=>{HAY[p.id]=hayTxt(p)});
+  fillCards($('#newRow'),PRODUCTOS.filter(p=>p.nuevo));updFav();renderInicio();
   render();if(typeof updFade==='function')updFade();
 }catch(e){console.warn('Notion no disponible, uso el catálogo de respaldo',e)}})();
 }

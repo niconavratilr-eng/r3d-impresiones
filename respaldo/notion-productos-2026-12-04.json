@@ -1,0 +1,18 @@
+{
+ "nota": "Respaldo de Notion > Productos antes del rediseño del 4/12/2026. Solo cambian Línea y Subsección (y se agregan propiedades nuevas). Para volver atrás: poner estos valores de nuevo.",
+ "productos": {
+  "compostera": ["Plantas", null], "paletas": ["Oficios y talleres", "Cerámica"], "acelerador-moto": ["Variedades", null],
+  "dragon-articulado": ["Juguetes", null], "llavero-club": ["Fútbol", null], "llaveritos-juegos": ["Juguetes", null],
+  "sellos-dibujos": ["Oficios y talleres", "Cerámica"], "arbol-mesa": ["Deco y hogar", "Navidad"], "macetas": ["Plantas", null],
+  "sello-logo": ["Personalizados", "Con tu logo"], "tapon-sal": ["Oficios y talleres", "Cerámica"], "base-retorneado": ["Oficios y talleres", "Cerámica"],
+  "platos-altos": ["Mascotas", null], "llaveros": ["Personalizados", "Con tu nombre"], "souvenirs-cumple": ["Personalizados", "Cumpleaños"],
+  "portaauriculares": ["Variedades", null], "bisagra-colmena": ["Oficios y talleres", "Apicultura"], "colmena-petg": ["Oficios y talleres", "Apicultura"],
+  "bolas-navidad": ["Personalizados", "Con tu nombre"], "topper-torta": ["Personalizados", "Cumpleaños"], "jarron": ["Deco y hogar", "Deco"],
+  "collar-qr": ["Mascotas", null], "ovillador": ["Oficios y talleres", "Tejido"], "mate": ["Personalizados", "Con tu nombre"],
+  "antiestres": ["Juguetes", null], "torre-hidroponia": ["Plantas", null], "redondear": ["Oficios y talleres", "Cerámica"],
+  "escudo-club": ["Fútbol", null], "sello-autocentrante": ["Oficios y talleres", "Cerámica"], "mate-club": ["Fútbol", null],
+  "lampara-litofania": ["Deco y hogar", "Deco"], "trampa-polen": ["Oficios y talleres", "Apicultura"], "etiquetas-tpu": ["Personalizados", "Con tu logo"],
+  "figuras-pintar": ["Juguetes", null], "maceta-autorriego": ["Plantas", null], "alimentador": ["Oficios y talleres", "Apicultura"],
+  "cartel-cumple": ["Personalizados", "Cumpleaños"], "vaso-chopero": ["Personalizados", "Con tu nombre"], "base-rayar": ["Oficios y talleres", "Cerámica"]
+ }
+}
