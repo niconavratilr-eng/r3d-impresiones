@@ -600,6 +600,20 @@ a.tile{text-decoration:none;color:var(--ink)}
 .catpanel .card .add{position:absolute;right:0;bottom:0;width:42px;height:42px;min-height:0;padding:0;font-size:0;border-radius:14px 0 16px 0;background:color-mix(in srgb,var(--lc) 72%,#000) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/20px no-repeat}
 .catpanel .card .add:disabled{width:auto;padding:0 12px;font-size:11px;color:#fff;background:#8a8a92}
 }
+
+/* carrito: quitar producto, vaciar y fondo quieto en el celu */
+.dhr{display:flex;align-items:center;gap:8px}
+.vaciar{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:600;padding:8px 10px;border-radius:99px}
+.vaciar.sure{background:#e5484d;color:#fff}
+.it{grid-template-areas:"ph info qty" "ph info quitar"}
+.it>.ph{grid-area:ph}.it>div:nth-child(2){grid-area:info}.it>.qty{grid-area:qty}
+.quitar{grid-area:quitar;justify-self:center;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;padding:2px 4px}
+.drawer,.items,#lines{overscroll-behavior:contain}
+body.lockbg{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+@media(max-width:700px){
+.drawer{height:calc(100svh - 74px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.drawer .items{flex:none;overflow:visible}
+}
 </style>
 </head>
 <body>
@@ -746,7 +760,7 @@ a.tile{text-decoration:none;color:var(--ink)}
 <!-- cart -->
 <div class="shade" id="shade"></div>
 <aside class="drawer" id="drawer" aria-label="Carrito">
-  <div class="dh"><h2 style="font-size:24px">Tu pedido</h2><button class="x" id="closeCart" aria-label="Cerrar">×</button></div>
+  <div class="dh"><h2 style="font-size:24px">Tu pedido</h2><div class="dhr"><button class="vaciar" id="emptyCart" hidden>Vaciar</button><button class="x" id="closeCart" aria-label="Cerrar">×</button></div></div>
   <div class="items" id="items"></div>
   <div class="form">
     <div class="total"><span>Total</span><span id="total">$0</span></div>
@@ -1191,10 +1205,17 @@ hScroller($('#destRow'),$('#hbar1'));hScroller($('#newRow'),$('#hbar2'));
 /* buscador tolerante: sin tildes, s/c/z, b/v, ll/y, h muda, plurales */
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/c([ei])/g,'s$1').replace(/z/g,'s').replace(/qu/g,'k').replace(/c/g,'k').replace(/v/g,'b').replace(/ll/g,'y').replace(/h/g,'').replace(/(.)\1+/g,'$1');
 const HAY=Object.fromEntries(PRODUCTOS.map(p=>[p.id,norm([p.n,p.d,L[p.l].n,subName(p.l,p.sub),p.k||'',p.choose?CLUBES.map(c=>c.n).join(' '):'',Object.values(p.spec).join(' ')].join(' '))]));
+/* si no hay resultados exactos, acepta errores de tipeo (1 letra en palabras cortas, 2 en largas) */
+function lev(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+function fuzzyHas(hay,w){if(w.length<4)return hay.includes(w);const tol=w.length>=5?2:1;
+  return hay.split(/[^a-z0-9ñ]+/).some(t=>t&&t[0]===w[0]&&(lev(w,t)<=tol||(t.length>w.length+1&&lev(w,t.slice(0,w.length+1))<=tol)))}
 let F={line:'all',sub:'all',q:''};
 function render(){
   const words=norm(F.q).split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/e?s$/,''):w);
-  const list=PRODUCTOS.filter(p=>(F.line==='all'||p.l===F.line)&&(F.sub==='all'||p.sub===F.sub)&&words.every(w=>HAY[p.id].includes(w)));
+  const inF=p=>(F.line==='all'||p.l===F.line)&&(F.sub==='all'||p.sub===F.sub);
+  let list=PRODUCTOS.filter(p=>inF(p)&&words.every(w=>HAY[p.id].includes(w))), parecido=false;
+  if(!list.length&&words.length){list=PRODUCTOS.filter(p=>inF(p)&&words.every(w=>fuzzyHas(HAY[p.id],w)));parecido=list.length>0;
+    const sc=p=>words.reduce((a,w)=>a+Math.min(...HAY[p.id].split(/[^a-z0-9ñ]+/).filter(Boolean).map(t=>Math.min(lev(w,t),lev(w,t.slice(0,w.length+1))))),0);list=list.map(p=>[sc(p),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
   const subs=SUBS[F.line], grid=$('#grid');
   if(subs&&F.sub==='all'&&!F.q.trim()&&list.length){
     grid.innerHTML=subs.map(sb=>{const g=list.filter(p=>p.sub===sb.id);return g.length?`<h3 class="grp">${sb.n}</h3>`+g.map(card).join(''):''}).join('');nameCards(grid);
@@ -1202,7 +1223,7 @@ function render(){
     grid.innerHTML=LINEAS.map(l=>{const g=list.filter(p=>p.l===l.id);return g.length?`<h3 class="grp">${l.n}</h3>`+g.map(card).join(''):''}).join('');nameCards(grid);
   } else {fillCards(grid,list);if(!F.q.trim()&&list.length)grid.insertAdjacentHTML('afterbegin','<h3 class="grp blank" aria-hidden="true">&nbsp;</h3>')}
   const res=$('#results');
-  if(F.q.trim()){res.hidden=false;res.textContent=list.length?`${list.length} resultado${list.length>1?'s':''} para "${F.q.trim()}"`:''}else res.hidden=true;
+  if(F.q.trim()){res.hidden=false;res.textContent=!list.length?'':parecido?`No encontramos "${F.q.trim()}" tal cual. Te mostramos lo más parecido:`:`${list.length} resultado${list.length>1?'s':''} para "${F.q.trim()}"`}else res.hidden=true;
   if(!list.length)grid.innerHTML=`<div class="none"><b>No encontramos "${esc(F.q.trim())}".</b><br>Pero capaz lo podemos hacer: <a href="${wa(`Hola ${NEGOCIO.nombre}! Busco: ${F.q.trim()}`)}" target="_blank" rel="noopener">consultanos por WhatsApp</a>.</div>`;
   renderChips();
   const l=L[F.line];
@@ -1324,14 +1345,20 @@ function renderCart(){
   $('#count').textContent=n;$('#count2').textContent=n;$('#count3').textContent=n;
   $('#mCartInfo').textContent=n?`${n} producto${n>1?'s':''} · ${money(tot)}${quote?' + a cotizar':''}`:'Todavía está vacío';
   $('#total').textContent=money(tot)+(quote?' + a cotizar':'');
-  $('#items').innerHTML=cart.length?cart.map((o,i)=>{const p=P[o.id];return `<div class="it"><div class="ph" style="--c:${L[p.l].c}">${art(p,o)}</div><div><b>${esc(p.n)}</b><small>${unit(o)===null?'A cotizar':money(unit(o))+' c/u'}</small>${details(o).map(d=>`<small>${esc(d)}</small>`).join('')}</div><div class="qty"><button data-q2="${i}" data-d="-1" aria-label="Quitar uno">−</button><span>${o.qty}</span><button data-q2="${i}" data-d="1" aria-label="Sumar uno">+</button></div></div>`}).join(''):'<p class="empty">Todavía no agregaste nada.<br>Recorré el catálogo y sumá lo que te guste.</p>';
+  $('#items').innerHTML=cart.length?cart.map((o,i)=>{const p=P[o.id];return `<div class="it"><div class="ph" style="--c:${L[p.l].c}">${art(p,o)}</div><div><b>${esc(p.n)}</b><small>${unit(o)===null?'A cotizar':money(unit(o))+' c/u'}</small>${details(o).map(d=>`<small>${esc(d)}</small>`).join('')}</div><div class="qty"><button data-q2="${i}" data-d="-1" aria-label="Quitar uno">−</button><span>${o.qty}</span><button data-q2="${i}" data-d="1" aria-label="Sumar uno">+</button></div><button class="quitar" data-rm="${i}" aria-label="Quitar ${esc(p.n)} del pedido">Quitar</button></div>`}).join(''):'<p class="empty">Todavía no agregaste nada.<br>Recorré el catálogo y sumá lo que te guste.</p>';
   $('#items').querySelectorAll('.it').forEach((el,i)=>setNames(el,cart[i].text));
   $('#review').disabled=!cart.length;
+  const ev=$('#emptyCart');ev.hidden=!cart.length;ev.classList.remove('sure');ev.textContent='Vaciar';
   $('#aliasBox').style.display=$('#fPay').value==='Transferencia'?'flex':'none';
 }
-$('#items').onclick=e=>{const b=e.target.closest('[data-q2]');if(!b)return;const i=+b.dataset.q2,o=cart[i];o.qty+= +b.dataset.d;if(o.qty<1)cart.splice(i,1);save();renderCart()};
+$('#items').onclick=e=>{const r=e.target.closest('[data-rm]');if(r){const o=cart.splice(+r.dataset.rm,1)[0];save();renderCart();if(o)toast(P[o.id].n+' quitado');return}
+  const b=e.target.closest('[data-q2]');if(!b)return;const i=+b.dataset.q2,o=cart[i];o.qty+= +b.dataset.d;if(o.qty<1)cart.splice(i,1);save();renderCart()};
 $('#fPay').addEventListener('input',renderCart);
-const openC=()=>document.body.classList.add('open'), closeC=()=>document.body.classList.remove('open');
+let lockY=0;
+const lockBg=on=>{const b=document.body;if(on){if(b.classList.contains('lockbg'))return;lockY=scrollY;b.style.top=-lockY+'px';b.classList.add('lockbg')}else if(b.classList.contains('lockbg')){b.classList.remove('lockbg');b.style.top='';scrollTo({top:lockY,behavior:'instant'})}};
+const openC=()=>{document.body.classList.add('open');if(matchMedia('(max-width:700px)').matches)lockBg(true)}, closeC=()=>{document.body.classList.remove('open');lockBg(false)};
+$('#emptyCart').onclick=e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Vaciar todo?';clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('sure');b.textContent='Vaciar'},3000);return}
+  cart=[];save();renderCart();toast('Carrito vacío')};
 $('#openCart').onclick=openC;$('#closeCart').onclick=closeC;$('#shade').onclick=closeC;
 $('#copyAlias').onclick=()=>{navigator.clipboard?.writeText(NEGOCIO.alias).then(()=>toast('Alias copiado')).catch(()=>toast('Alias: '+NEGOCIO.alias))};
 $('#aliasText').textContent=NEGOCIO.alias;
