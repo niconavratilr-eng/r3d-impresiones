@@ -585,6 +585,21 @@ a.tile{text-decoration:none;color:var(--ink)}
 @media(min-width:701px) and (max-width:1099px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1100px){.tiles{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}}
 .tag.tagstock{left:auto;right:10px;background:#23944f;color:#fff}.add:disabled,#addBtn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Catálogo en celu estilo app Bambu Lab: imagen alta, texto compacto, esquina con flecha del color de la línea */
+@media(max-width:700px){
+.catpanel .card{border:0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.catpanel .card .ph{aspect-ratio:4/5}
+.catpanel .card .ph>svg{width:66%;height:66%}
+.catpanel .card .ph>img{object-fit:cover}
+.catpanel .card .info{padding:7px 9px 8px;gap:1px}
+.catpanel .card .info h3{font-size:13px;font-weight:600;line-height:1.2;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-right:4px}
+.catpanel .card .buy{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;padding:2px 44px 0 0;min-height:0}
+.catpanel .card .price{font-size:14.5px}.catpanel .card .price small{font-size:10.5px}
+.catpanel .card .tag{font-size:11px;padding:2px 8px;top:8px;left:8px}
+.catpanel .card .add{position:absolute;right:0;bottom:0;width:42px;height:42px;min-height:0;padding:0;font-size:0;border-radius:14px 0 16px 0;background:color-mix(in srgb,var(--lc) 72%,#000) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/20px no-repeat}
+.catpanel .card .add:disabled{width:auto;padding:0 12px;font-size:11px;color:#fff;background:#8a8a92}
+}
 </style>
 </head>
 <body>
@@ -1165,7 +1180,7 @@ function hScroller(row,bar){
 const priceTxt=p=>p.p===null&&!p.sizes?'<small>A cotizar</small>':p.sizes?`<small>desde</small> ${money(p.sizes[0].p)}`:money(p.p);
 const needsSheet=p=>!!(p.pers||p.sizes||p.choose||p.colors);
 const btnTxt=p=>p.choose?'Elegir equipo':p.p===null?'Consultar':p.pers?'Personalizar':p.sizes?'Elegir tamaño':p.colors?'Elegir color':'+ Agregar';
-const card=p=>`<article class="card" data-id="${p.id}" tabindex="0" aria-label="${esc(p.n)}"><div class="ph" style="--c:${L[p.l].c}">${p.fotos?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:art(p)}${p.nuevo?'<span class="tag">Nuevo</span>':''}${p.stockN>0?'<span class="tag tagstock">En stock</span>':''}</div>
+const card=p=>`<article class="card" style="--lc:${L[p.l].c}" data-id="${p.id}" tabindex="0" aria-label="${esc(p.n)}"><div class="ph" style="--c:${L[p.l].c}">${p.fotos?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:art(p)}${p.nuevo?'<span class="tag">Nuevo</span>':''}${p.stockN>0?'<span class="tag tagstock">En stock</span>':''}</div>
   <div class="info"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="buy"><span class="price">${priceTxt(p)}</span>${p.agotado?'<button class="add" disabled>Sin stock</button>':`<button class="add" ${needsSheet(p)?'':`data-add="${p.id}"`}>${btnTxt(p)}</button>`}</div></div></article>`;
 const nameCards=el=>el.querySelectorAll('.card').forEach(c=>setNames(c,defaults(P[c.dataset.id]).text));
 function fillCards(el,list){el.innerHTML=list.map(card).join('');nameCards(el)}
