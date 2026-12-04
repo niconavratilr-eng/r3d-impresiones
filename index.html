@@ -1348,11 +1348,20 @@ function openSheet(){
   const meta=$('#meta');meta.innerHTML='';
   [['Nombre',name||'—'],['Entrega',$('#fShip').value],['Pago',$('#fPay').value+($('#fPay').value==='Transferencia'?' (alias '+NEGOCIO.alias+')':'')],...(note?[['Aclaraciones',note]]:[])].forEach(([k,v])=>{const r=document.createElement('div');r.innerHTML='<b></b> <span></span>';r.children[0].textContent=k+':';r.children[1].textContent=v;meta.append(r)});
   $('#sTotal').textContent=money(tot)+(quote?' + a cotizar':'');
-  const msg=`Hola ${NEGOCIO.nombre}! Quiero hacer este pedido:\n`+cart.map(o=>`• ${o.qty} × ${P[o.id].n}`+(unit(o)===null?' (a cotizar)':` — ${money(unit(o)*o.qty)}`)+details(o).map(x=>'\n   '+x).join('')).join('\n')
+  orderCode='R3D-'+Date.now().toString(36).slice(-4).toUpperCase();
+  const msg=`Hola ${NEGOCIO.nombre}! Quiero hacer este pedido (${orderCode}):\n`+cart.map(o=>`• ${o.qty} × ${P[o.id].n}`+(unit(o)===null?' (a cotizar)':` — ${money(unit(o)*o.qty)}`)+details(o).map(x=>'\n   '+x).join('')).join('\n')
     +`\n\nTotal: ${money(tot)}${quote?' + productos a cotizar':''}\nNombre: ${name||'-'}\nEntrega: ${$('#fShip').value}\nPago: ${$('#fPay').value}`+(note?`\nAclaraciones: ${note}`:'');
   $('#sSend').href=wa(msg);
   $('#sheet').hidden=false;
 }
+/* el pedido también entra solo a Notion (Cola de producción) */
+let orderCode='',sentCodes=new Set();
+$('#sSend').addEventListener('click',()=>{
+  if(!orderCode||sentCodes.has(orderCode))return;sentCodes.add(orderCode);
+  const body=JSON.stringify({codigo:orderCode,nombre:$('#fName').value.trim(),entrega:$('#fShip').value,pago:$('#fPay').value,nota:$('#fNote').value.trim(),
+    items:cart.map(o=>({id:o.id,nombre:P[o.id].n,cantidad:o.qty,unitario:unit(o),detalles:details(o)}))});
+  try{fetch('/.netlify/functions/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{})}catch(e){}
+});
 $('#review').onclick=()=>{if(!cart.length)return;const n=$('#fName');if(!n.value.trim()){n.closest('label').classList.add('need');n.focus();n.scrollIntoView({block:'center',behavior:'smooth'});return}openSheet()};
 $('#fName').addEventListener('input',e=>{if(e.target.value.trim())e.target.closest('label').classList.remove('need')});
 const sClose=()=>$('#sheet').hidden=true;
