@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora 3D R3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de taller, directa y prolija.
+   IDEA: el costo se arma como una pieza impresa: capa sobre capa.
+   PICTURE: el precio grande y debajo una "pieza" hecha de capas, una por cada costo.
+   COLOUR: carbón #24242c, naranja R3D #ff5a1f, blanco; capas en tonos de la marca.
+   TYPE: Archivo Black para cifras, Archivo para todo lo demás. LAYOUT: datos a la izquierda, resultado fijo a la derecha; en celu, resultado arriba. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#16161b);--card:light-dark(#ffffff,#222229);--ink:light-dark(#24242c,#f1efe9);--mute:light-dark(#6d6a64,#a9a6a0);--line:light-dark(#e3dfd8,#34343c);--acc:#ff5a1f;--char:#24242c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--char);color:#fff;padding:22px max(5vw,16px) 26px}
+.top .in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top svg{width:38px;height:38px;flex:none}
+.top h1{font-size:clamp(26px,4vw,36px);margin:0;line-height:1.05}
+.top p{margin:2px 0 0;color:#cfcbc4;font-size:15px}
+</style>
+<header class="top"><div class="in">
+  <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="30" width="32" height="5" rx="2" fill="#ff5a1f"/><rect x="7" y="23" width="26" height="5" rx="2" fill="#fff"/><rect x="10" y="16" width="20" height="5" rx="2" fill="#fff" opacity=".75"/><rect x="13" y="9" width="14" height="5" rx="2" fill="#fff" opacity=".5"/></svg>
+  <div><h1>Calculadora 3D</h1><p>Cuánto cuesta y a cuánto vender cada pieza. Se acuerda de tus valores.</p></div>
+</div></header>
+
+<style>
+.main{max-width:1180px;margin:auto;padding:24px max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:1fr}.res{order:-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.card h2{font-size:20px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label small{font-weight:400;color:var(--mute)}
+input,select{width:100%;min-height:46px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+input:focus,select:focus{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:1px;border-color:var(--acc)}
+.unit{position:relative}.unit input{padding-right:44px}.unit b{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:600;font-size:14px;pointer-events:none}
+.drop{display:flex;align-items:center;gap:12px;border:2px dashed var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;cursor:pointer}
+.drop.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.drop svg{width:34px;height:34px;flex:none;color:var(--acc)}
+.drop span{font-size:14px;color:var(--mute)}.drop b{display:block;color:var(--ink);font-size:15px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;min-height:44px}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:99px;padding:12px 18px;min-height:44px;font-weight:700;background:var(--char);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<main class="main">
+<section class="card" aria-labelledby="h-pieza">
+  <h2 id="h-pieza">La pieza</h2>
+  <label class="drop" id="drop" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><b>Soltá el G-code acá o tocá para elegirlo</b>Saca solo los gramos y el tiempo (Orca, Bambu, Prusa, Creality, Cura).</span></label>
+  <input type="file" id="file" accept=".gcode,.gco,.g" hidden>
+  <div class="grid2">
+    <label>Nombre <small>(opcional)</small><input id="nombre" placeholder="Ej.: Mate de Boca"></label>
+    <label>Material<select id="mat"></select></label>
+    <label>Gramos de filamento<div class="unit"><input id="g" type="number" inputmode="decimal" min="0" step="0.1"><b>g</b></div></label>
+    <label>Tiempo de impresión<div class="grid2" style="gap:8px"><div class="unit"><input id="hh" type="number" inputmode="numeric" min="0" step="1"><b>h</b></div><div class="unit"><input id="mm" type="number" inputmode="numeric" min="0" max="59" step="1"><b>min</b></div></div></label>
+    <label>Piezas en esa impresión <small>(divide el costo)</small><input id="u" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
+    <label>Redondeo del precio<select id="red"><option value="900">Terminado en 900 ($14.900)</option><option value="500">De a $500 ($15.000)</option><option value="0">Sin redondear</option></select></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="pers"> Es personalizado (suma el tiempo de diseño y el chat)</label>
+  <label class="chk"><input type="checkbox" id="mp"> Lo cobran con Mercado Pago (suma la comisión)</label>
+
+  <details id="par">
+    <summary>Valores del taller</summary>
+    <div class="grid2">
+      <label>Precio por kilo<div class="unit"><input id="pkg" type="number" inputmode="numeric" min="0"><b>$</b></div></label>
+      <label>Luz (precio del kWh)<div class="unit"><input id="kwh" type="number" inputmode="decimal" min="0"><b>$</b></div></label>
+      <label>Consumo promedio<div class="unit"><input id="w" type="number" inputmode="numeric" min="0"><b>W</b></div></label>
+      <label>Precio de la impresora<div class="unit"><input id="imp" type="number" inputmode="numeric" min="0"><b>$</b></div></label>
+      <label>Vida útil<div class="unit"><input id="vida" type="number" inputmode="numeric" min="1"><b>h</b></div></label>
+      <label>Mantenimiento por hora<div class="unit"><input id="mant" type="number" inputmode="numeric" min="0"><b>$</b></div></label>
+      <label>Fallas y purgas<div class="unit"><input id="falla" type="number" inputmode="decimal" min="0" max="50"><b>%</b></div></label>
+      <label>Valor de tu hora<div class="unit"><input id="vh" type="number" inputmode="numeric" min="0"><b>$</b></div></label>
+      <label>Trabajo por pieza<div class="unit"><input id="min" type="number" inputmode="numeric" min="0"><b>min</b></div></label>
+      <label>Diseño si es personalizado<div class="unit"><input id="minp" type="number" inputmode="numeric" min="0"><b>min</b></div></label>
+      <label>Packaging por pieza<div class="unit"><input id="pack" type="number" inputmode="numeric" min="0"><b>$</b></div></label>
+      <label>Multiplicador <small>(2 = 50 % de margen)</small><input id="mult" type="number" inputmode="decimal" min="1" step="0.1"></label>
+      <label>Comisión de Mercado Pago <small>(+ IVA)</small><div class="unit"><input id="com" type="number" inputmode="decimal" min="0" step="0.01"><b>%</b></div></label>
+    </div>
+    <p class="hint">Los valores iniciales son de referencia (dic. 2026). Cámbienlos por los suyos: quedan guardados en este navegador.</p>
+    <div class="btnrow"><button class="btn ghost" id="reset" type="button">Volver a los valores de referencia</button></div>
+  </details>
+</section>
+
+<style>
+.res{position:sticky;top:16px}
+@media(max-width:860px){.res{position:static}}
+.price{background:var(--char);color:#fff;border-radius:20px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end}
+.price small{display:block;color:#cfcbc4;font-size:14px}
+.price .num{font-size:clamp(40px,7vw,60px);line-height:1;color:#fff;white-space:nowrap}
+.price .side{text-align:right}.price .side .num{font-size:22px;color:#ff9a6b}
+.mpline{grid-column:1/-1;border-top:1px solid #3c3c46;padding-top:10px;font-size:15px;color:#e8e4dd;display:none}
+.mpline b{white-space:nowrap}
+.stack{margin-top:16px}
+.piece{display:flex;flex-direction:column-reverse;gap:4px;align-items:center;padding:10px 0 4px}
+.lay{height:22px;border-radius:7px;transition:width .35s;min-width:6%}
+.legend{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.legend li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.legend i{width:14px;height:14px;border-radius:4px}
+.legend b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-weight:700}
+.tot b{white-space:nowrap}
+.gan{margin:12px 0 0;font-size:15px;color:var(--mute)}.gan b{color:var(--ink)}
+.empty{color:var(--mute);text-align:center;padding:26px 6px}
+</style>
+<aside class="res" aria-live="polite">
+  <div class="price"><div><small id="pName">Precio sugerido</small><div class="num" id="pVal">$0</div></div><div class="side"><small>Costo</small><div class="num" id="cVal">$0</div></div>
+    <div class="mpline" id="mpLine">Con Mercado Pago cobrá <b id="mpVal">$0</b> para recibir lo mismo.</div></div>
+  <div class="card stack">
+    <h2>De qué está hecho el costo</h2>
+    <div id="out"><p class="empty">Cargá los gramos y el tiempo, o soltá el G-code.</p></div>
+    <div class="btnrow"><button class="btn" id="copy" type="button">Copiar resumen</button><button class="btn ghost" id="clear" type="button">Nueva pieza</button></div>
+    <p class="hint" id="msg" role="status"></p>
+  </div>
+</aside>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const MATS={PLA:33000,PETG:36000,ASA:45000,TPU:48000,'PLA Silk':38000,Otro:35000};
+const REF={pkg:33000,kwh:250,w:150,imp:1500000,vida:5000,mant:150,falla:7,vh:8000,min:10,minp:20,pack:300,mult:2,com:6.29};
+const KEYS=Object.keys(REF);
+let S={...REF,mat:'PLA'};
+try{const saved=JSON.parse(localStorage.getItem('r3d-calc')||'null');if(saved)S={...S,...saved}}catch(e){}
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
+$('#mat').innerHTML=Object.keys(MATS).map(m=>`<option>${m}</option>`).join('');
+$('#mat').value=S.mat;
+KEYS.forEach(k=>{$('#'+k).value=S[k]});
+const save=()=>{try{localStorage.setItem('r3d-calc',JSON.stringify(S))}catch(e){}};
+const num=id=>{const v=parseFloat(String($('#'+id).value).replace(',','.'));return isFinite(v)?v:0};
+const COL=['#ff5a1f','#ff8a5c','#7b3fa8','#1d8fe1','#23944f','#f2b705','#e63946'];
+function redondear(p){const r=$('#red').value;if(r==='0'||p<=0)return Math.round(p);if(r==='500')return Math.ceil(p/500)*500;return p<2000?Math.ceil(p/100)*100-10:Math.ceil((p+100)/1000)*1000-100}
+let last=null;
+function calc(){
+  KEYS.forEach(k=>S[k]=num(k));save();
+  const g=num('g'),h=num('hh')+num('mm')/60,u=Math.max(1,Math.round(num('u'))||1);
+  if(!(g>0||h>0)){$('#out').innerHTML='<p class="empty">Cargá los gramos y el tiempo, o soltá el G-code.</p>';$('#pVal').textContent='$0';$('#cVal').textContent='$0';$('#mpLine').style.display='none';last=null;return}
+  const f=Math.min(.5,S.falla/100);
+  const mat=g*S.pkg/1000/u, luz=h*S.w/1000*S.kwh/u, maq=h*(S.imp/Math.max(1,S.vida)+S.mant)/u;
+  const fal=(mat+luz+maq)*(1/(1-f)-1);
+  const mano=S.min/60*S.vh, dis=$('#pers').checked?S.minp/60*S.vh:0, pack=S.pack;
+  const parts=[['Filamento',mat],['Luz',luz],['Máquina (desgaste y mantenimiento)',maq],['Fallas y purgas',fal],['Tu trabajo',mano],['Diseño personalizado',dis],['Packaging',pack]].filter(x=>x[1]>0);
+  const costo=parts.reduce((a,x)=>a+x[1],0);
+  const precio=redondear(costo*Math.max(1,S.mult));
+  const mpc=S.com/100*1.21, conMP=redondear(precio/(1-mpc));
+  $('#pVal').textContent=fmt(precio);$('#cVal').textContent=fmt(costo);
+  $('#pName').textContent=($('#nombre').value.trim()||'Precio sugerido')+(u>1?' · por pieza':'');
+  const mp=$('#mp').checked;$('#mpLine').style.display=mp?'block':'none';$('#mpVal').textContent=fmt(conMP);
+  const mx=Math.max(...parts.map(x=>x[1]));
+  $('#out').innerHTML=`<div class="piece" aria-hidden="true">${parts.map((x,i)=>`<div class="lay" style="width:${(40+60*x[1]/mx).toFixed(1)}%;background:${COL[i%COL.length]}"></div>`).join('')}</div>
+   <ul class="legend">${parts.map((x,i)=>`<li><i style="background:${COL[i%COL.length]}"></i><span>${x[0]}</span><b>${fmt(x[1])}</b></li>`).join('')}</ul>
+   <div class="tot"><span>Costo por pieza</span><b>${fmt(costo)}</b></div>
+   <p class="gan">Ganancia por pieza: <b>${fmt(precio-costo)}</b> (${precio>0?Math.round((precio-costo)/precio*100):0} % del precio).</p>`;
+  last={n:$('#nombre').value.trim(),g,h,u,mat:$('#mat').value,costo,precio,conMP:mp?conMP:null,parts};
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calc));
+$('#mat').addEventListener('change',()=>{S.mat=$('#mat').value;$('#pkg').value=MATS[S.mat];calc()});
+$('#reset').onclick=()=>{KEYS.forEach(k=>$('#'+k).value=REF[k]);$('#mat').value='PLA';S.mat='PLA';calc();$('#msg').textContent='Valores de referencia restaurados.'};
+$('#clear').onclick=()=>{['nombre','g','hh','mm'].forEach(i=>$('#'+i).value='');$('#u').value=1;$('#pers').checked=false;calc();$('#msg').textContent=''};
+$('#copy').onclick=async()=>{if(!last){$('#msg').textContent='Primero cargá una pieza.';return}
+  const t=`${last.n||'Pieza'} · ${last.mat} · ${last.g} g · ${Math.floor(last.h)} h ${Math.round(last.h%1*60)} min${last.u>1?` · ${last.u} piezas por impresión`:''}\n`+last.parts.map(x=>`${x[0]}: ${fmt(x[1])}`).join('\n')+`\nCosto: ${fmt(last.costo)}\nPrecio sugerido: ${fmt(last.precio)}`+(last.conMP?`\nCon Mercado Pago: ${fmt(last.conMP)}`:'');
+  try{await navigator.clipboard.writeText(t);$('#msg').textContent='Resumen copiado.'}catch(e){$('#msg').textContent='No se pudo copiar automáticamente.'}};
+/* G-code: busca peso y tiempo en los comentarios de los laminadores más usados */
+function leerGcode(txt){
+  let g=null,s=null,m;
+  if(m=txt.match(/total filament weight \[g\]\s*[:=]\s*([\d.]+)/i))g=+m[1];
+  else if(m=txt.match(/total filament used \[g\]\s*=\s*([\d.]+)/i))g=+m[1];
+  else if(m=txt.match(/filament used \[g\]\s*=\s*([\d.]+)/i))g=+m[1];
+  else if(m=txt.match(/;Filament used:\s*([\d.]+)m/i))g=+m[1]*2.98;
+  if(m=txt.match(/total estimated time:\s*([^\n;]+)/i)||txt.match(/estimated printing time \(normal mode\)\s*=\s*([^\n]+)/i)||txt.match(/model printing time:\s*([^\n;]+)/i)){
+    const d=Object.fromEntries([...m[1].matchAll(/(\d+)\s*([dhms])/g)].map(x=>[x[2],+x[1]]));s=(d.d||0)*86400+(d.h||0)*3600+(d.m||0)*60+(d.s||0)}
+  else if(m=txt.match(/;TIME:(\d+)/))s=+m[1];
+  return {g,s};
+}
+function cargar(file){if(!file)return;$('#msg').textContent='Leyendo '+file.name+'…';
+  const r=new FileReader();r.onload=()=>{const t=String(r.result);const res=leerGcode(t.slice(0,400000)+t.slice(-400000));
+    if(res.g==null&&res.s==null){$('#msg').textContent='No encontré gramos ni tiempo en ese archivo. Cargalos a mano.';return}
+    if(res.g!=null)$('#g').value=Math.round(res.g*10)/10;if(res.s!=null){$('#hh').value=Math.floor(res.s/3600);$('#mm').value=Math.round(res.s%3600/60)}
+    if(!$('#nombre').value||/\(ejemplo\)/.test($('#nombre').value))$('#nombre').value=file.name.replace(/\.(gcode|gco|g)$/i,'');
+    calc();$('#msg').textContent='Listo: datos tomados de '+file.name+'.'};
+  r.onerror=()=>{$('#msg').textContent='No se pudo leer el archivo.'};r.readAsText(file)}
+$('#file').addEventListener('change',e=>cargar(e.target.files[0]));
+const dz=$('#drop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>cargar(e.dataTransfer.files[0]));
+/* abre con un ejemplo para ver cómo funciona */
+$('#nombre').value='Maceta autorriego (ejemplo)';$('#g').value=290;$('#hh').value=11;$('#mm').value=6;
+calc();
+}
+</script>
+</body>
+</html>

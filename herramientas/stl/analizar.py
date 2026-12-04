@@ -17,7 +17,7 @@ import trimesh
 # --- Parámetros de precio (los mismos que la fórmula de Notion) ---
 P = dict(
     precio_kg=33000,          # ARS por kilo de PLA
-    desperdicio=0.10,         # 10 % de fallas y purgas
+    falla=0.07,               # 7 % de fallas y purgas (sobre filamento, luz y máquina)
     watts=150,                # consumo medio de la impresora
     precio_kwh=250,           # ARS por kWh
     precio_impresora=1_500_000,
@@ -25,22 +25,22 @@ P = dict(
     mantenimiento_hora=150,   # ARS por hora (repuestos, boquillas, PEI)
     minutos_trabajo=10,       # preparar, sacar de la cama, limpiar
     valor_hora_trabajo=8000,  # ARS por hora de trabajo de ustedes
-    margen=1.0,               # 100 % sobre el costo
+    packaging=300,            # bolsita, caja o tarjeta por pieza
+    multiplicador=2.0,        # precio = costo x 2 (50 % de margen)
 )
 CAMA = (256, 256, 256)  # mm, a ajustar con la impresora real
 
 
 def costo(g, h):
     p = P
-    return round(g * p['precio_kg'] / 1000 * (1 + p['desperdicio'])
-                 + h * p['watts'] / 1000 * p['precio_kwh']
-                 + h * (p['precio_impresora'] / p['vida_util_horas'] + p['mantenimiento_hora'])
-                 + p['minutos_trabajo'] / 60 * p['valor_hora_trabajo'])
+    maquina = g * p['precio_kg'] / 1000 + h * p['watts'] / 1000 * p['precio_kwh'] \
+        + h * (p['precio_impresora'] / p['vida_util_horas'] + p['mantenimiento_hora'])
+    return round(maquina / (1 - p['falla']) + p['minutos_trabajo'] / 60 * p['valor_hora_trabajo'] + p['packaging'])
 
 
 def precio(c):
-    v = c * (1 + P['margen'])
-    return math.ceil(v / 500) * 500 if v < 10000 else math.ceil(v / 1000) * 1000
+    v = c * P['multiplicador']
+    return math.ceil(v / 100) * 100 - 10 if v < 2000 else math.ceil((v + 100) / 1000) * 1000 - 100
 
 
 def horas(txt):
