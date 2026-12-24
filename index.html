@@ -1430,7 +1430,7 @@ $('#sSend').addEventListener('click',()=>{
   if(!orderCode||sentCodes.has(orderCode))return;sentCodes.add(orderCode);ev('enviar_whatsapp',{items:cart.length});
   const body=JSON.stringify({descuento:cuenta().pc,codigo:orderCode,nombre:$('#fName').value.trim(),entrega:$('#fShip').value,pago:$('#fPay').value,nota:$('#fNote').value.trim(),
     items:cart.map(o=>({id:o.id,nombre:P[o.id].n,cantidad:o.qty,unitario:unit(o),detalles:details(o)}))});
-  try{fetch('/.netlify/functions/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{})}catch(e){}
+  try{fetch('/api/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{})}catch(e){}
 });
 $('#review').onclick=()=>{if(!cart.length)return;const n=$('#fName');if(!n.value.trim()){n.closest('label').classList.add('need');n.focus();n.scrollIntoView({block:'center',behavior:'smooth'});return}openSheet()};
 $('#fName').addEventListener('input',e=>{if(e.target.value.trim())e.target.closest('label').classList.remove('need')});
@@ -1637,7 +1637,7 @@ renderCart();
 if(P[location.hash.slice(1)])openP(location.hash.slice(1),null);
 /* ---------- productos desde Notion: si el puente responde, Notion manda; si no, quedan los de arriba ---------- */
 (async()=>{try{
-  const r=await fetch('/.netlify/functions/productos');if(!r.ok)return;
+  const r=await fetch('/api/productos');if(!r.ok)return;
   const data=await r.json();if(!Array.isArray(data)||!data.length)return;
   const LN={'Personalizados':'personalizados','Fútbol':'futbol','Juguetes':'juguetes','Deco y hogar':'hogar','Variedades':'variedades','Plantas':'plantas','Mascotas':'mascotas','Oficios y talleres':'oficios'};
   const SN={'Flexibles':'flex','Con tu nombre':'nombre','Con tu logo':'logo','Cumpleaños':'cumple','Deco':'deco','Navidad':'navidad','Cerámica':'ceramica','Tejido':'tejido','Apicultura':'apicultura'};
