@@ -45,7 +45,9 @@ export default async () => {
           destacado: chk(P['Destacado']),
           descripcion: txt(P['Descripción']),
           material: multi(P['Material']),
-          fotos: files(P['Fotos'])
+          fotos: files(P['Fotos']),
+          stl: P['STL']?.url || '',
+          archivo: P['Archivo laminado']?.url || ''
         });
       }
       cursor = j.has_more ? j.next_cursor : undefined;

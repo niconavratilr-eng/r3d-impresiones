@@ -93,6 +93,13 @@ nav a:hover{color:var(--acc)}
 .ph>img{width:100%;height:100%;object-fit:contain}
 .card:hover .ph>svg{transform:scale(1.06) rotate(-3deg)}
 .tag{position:absolute;top:10px;left:10px;background:#fff;color:#24242c;border-radius:99px;font-size:13px;font-weight:700;padding:3px 10px}
+/* próximamente: velo blanco translúcido, no se puede pedir */
+.card.prox .ph::after,.tile.prox::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.6);pointer-events:none;border-radius:inherit}
+.card.prox .ph{position:relative}.card.prox .tag.tprox,.tile.prox .tprox{z-index:2;background:#24242c;color:#fff}
+.tile.prox .tprox{position:absolute;top:12px;left:12px;border-radius:99px;font-size:13px;font-weight:700;padding:3px 10px}
+.card.prox .add{display:none}.card.prox .price{color:var(--mute)}
+.grp .gprox{font-size:13px;font-weight:700;background:#24242c;color:#fff;border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.chip .cprox{font-size:11px;opacity:.75;margin-left:4px}
 .info{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .info p{margin:0;color:var(--mute);font-size:14px;line-height:1.4}
 .buy{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
@@ -863,7 +870,8 @@ const L = Object.fromEntries(LINEAS.map(l=>[l.id,l]));
 const SUBS = {
   personalizados:[{id:'nombre',n:'Con tu nombre'},{id:'logo',n:'Con tu logo'},{id:'cumple',n:'Cumpleaños'}],
   hogar:[{id:'deco',n:'Deco'},{id:'navidad',n:'Navidad'}],
-  oficios:[{id:'ceramica',n:'Cerámica'},{id:'tejido',n:'Tejido'},{id:'apicultura',n:'Apicultura'}]
+  oficios:[{id:'ceramica',n:'Cerámica'},{id:'tejido',n:'Tejido'},{id:'apicultura',n:'Apicultura'}],
+  juguetes:[{id:'flex',n:'Flexibles'}]
 };
 const subName=(l,id)=>(SUBS[l]||[]).find(x=>x.id===id)?.n||'';
 
@@ -1147,7 +1155,8 @@ if(!reduce) setInterval(()=>{if(!paused&&!document.hidden&&$('#modal').hidden)go
 
 /* ---------- líneas ---------- */
 const lin=$('#lineas');
-const tile=(l,w)=>`<button class="tile${w?' w':''}" data-line="${l.id}" style="--c:${l.c}"><div class="art">${ICON[l.id]}</div><div><h3>${l.n}</h3><span>${l.d}</span></div></button>`;
+const lineProx=id=>{const g=PRODUCTOS.filter(p=>p.l===id);return g.length>0&&g.every(p=>p.prox)};
+const tile=(l,w)=>`<button class="tile${w?' w':''}${lineProx(l.id)?' prox':''}" data-line="${l.id}" style="--c:${l.c}">${lineProx(l.id)?'<span class="tprox">Próximamente</span>':''}<div class="art">${ICON[l.id]}</div><div><h3>${l.n}</h3><span>${l.d}</span></div></button>`;
 $('#tiles').innerHTML = LINEAS.map(l=>tile(l)).join('');
 $('#tiles2').innerHTML = `<a class="tile w" href="#medida" style="--c:${MEDIDA.c}"><div class="art">${ICON.medida}</div><div><h3>${MEDIDA.n}</h3><span>${MEDIDA.d}</span></div></a>`;
 document.querySelectorAll('.tile[data-line]').forEach(t=>{
@@ -1212,14 +1221,15 @@ function hScroller(row,bar){
 const priceTxt=p=>p.p===null&&!p.sizes?'<small>A cotizar</small>':p.sizes?`<small>desde</small> ${money(p.sizes[0].p)}`:money(p.p);
 const needsSheet=p=>!!(p.pers||p.sizes||p.choose||p.colors);
 const btnTxt=p=>p.choose?'Elegir equipo':p.p===null?'Consultar':p.pers?'Personalizar':p.sizes?'Elegir tamaño':p.colors?'Elegir color':'+ Agregar';
-const card=p=>`<article class="card" style="--lc:${L[p.l].c}" data-id="${p.id}" tabindex="0" aria-label="${esc(p.n)}"><div class="ph" style="--c:${L[p.l].c}">${p.fotos?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:art(p)}${(p.vend||0)>=3?'<span class="tag tagtop">Lo más pedido</span>':p.nuevo?'<span class="tag">Nuevo</span>':''}${p.stockN>0?'<span class="tag tagstock">En stock</span>':''}</div>
+const card=p=>`<article class="card${p.prox?' prox':''}" style="--lc:${L[p.l].c}" data-id="${p.id}" tabindex="0" aria-label="${esc(p.n)}"><div class="ph" style="--c:${L[p.l].c}">${p.fotos?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:art(p)}${p.prox?'<span class="tag tprox">Próximamente</span>':(p.vend||0)>=3?'<span class="tag tagtop">Lo más pedido</span>':p.nuevo?'<span class="tag">Nuevo</span>':''}${p.stockN>0?'<span class="tag tagstock">En stock</span>':''}</div>
   <div class="info"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="buy"><span class="price">${priceTxt(p)}</span>${p.agotado?'<button class="add" disabled>Sin stock</button>':`<button class="add" ${needsSheet(p)?'':`data-add="${p.id}"`}>${btnTxt(p)}</button>`}</div></div></article>`;
 const nameCards=el=>el.querySelectorAll('.card').forEach(c=>setNames(c,defaults(P[c.dataset.id]).text));
 function fillCards(el,list){el.innerHTML=list.map(card).join('');nameCards(el)}
 fillCards($('#newRow'),PRODUCTOS.filter(p=>p.nuevo));
 function updFav(){
   const top=PRODUCTOS.some(p=>(p.vend||0)>=3);
-  const list=top?[...PRODUCTOS].filter(p=>(p.vend||0)>0||p.dest).sort((a,b)=>(b.vend||0)-(a.vend||0)):PRODUCTOS.filter(p=>p.dest);
+  let list=top?[...PRODUCTOS].filter(p=>(p.vend||0)>0||p.dest).sort((a,b)=>(b.vend||0)-(a.vend||0)):PRODUCTOS.filter(p=>p.dest);
+  const reales=PRODUCTOS.filter(p=>!p.prox);if(list.some(p=>p.prox)&&reales.length)list=[...list.filter(p=>!p.prox),...reales.filter(p=>!list.includes(p))].slice(0,8);
   $('#favTitle').textContent=top?'Lo más pedido':'Destacados';
   $('#favSub').textContent=top?'Lo que más eligen nuestros clientes.':'Las piezas que no pueden faltar.';
   fillCards($('#destRow'),list);
@@ -1244,9 +1254,10 @@ function render(){
     const sc=p=>words.reduce((a,w)=>a+Math.min(...HAY[p.id].split(/[^a-z0-9ñ]+/).filter(Boolean).map(t=>Math.min(lev(w,t),lev(w,t.slice(0,w.length+1))))),0);list=list.map(p=>[sc(p),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
   const subs=SUBS[F.line], grid=$('#grid');
   if(subs&&F.sub==='all'&&!F.q.trim()&&list.length){
-    grid.innerHTML=subs.map(sb=>{const g=list.filter(p=>p.sub===sb.id);return g.length?`<h3 class="grp">${sb.n}</h3>`+g.map(card).join(''):''}).join('');nameCards(grid);
+    const grupos=[...subs,{id:null,n:'Más '+L[F.line].n.toLowerCase()}];
+    grid.innerHTML=grupos.map(sb=>{const g=list.filter(p=>sb.id?p.sub===sb.id:!subs.some(x=>x.id===p.sub));return g.length?`<h3 class="grp">${sb.n}${g.every(p=>p.prox)?'<span class="gprox">Próximamente</span>':''}</h3>`+g.map(card).join(''):''}).join('');nameCards(grid);
   } else if(F.line==='all'&&!F.q.trim()){
-    grid.innerHTML=LINEAS.map(l=>{const g=list.filter(p=>p.l===l.id);return g.length?`<h3 class="grp">${l.n}</h3>`+g.map(card).join(''):''}).join('');nameCards(grid);
+    grid.innerHTML=LINEAS.map(l=>{const g=list.filter(p=>p.l===l.id);return g.length?`<h3 class="grp">${l.n}${lineProx(l.id)?'<span class="gprox">Próximamente</span>':''}</h3>`+g.map(card).join(''):''}).join('');nameCards(grid);
   } else {fillCards(grid,list);if(!F.q.trim()&&list.length)grid.insertAdjacentHTML('afterbegin','<h3 class="grp blank" aria-hidden="true">&nbsp;</h3>')}
   const res=$('#results');
   if(F.q.trim()){res.hidden=false;res.textContent=!list.length?'':parecido?`No encontramos "${F.q.trim()}" tal cual. Te mostramos lo más parecido:`:`${list.length} resultado${list.length>1?'s':''} para "${F.q.trim()}"`}else res.hidden=true;
@@ -1264,7 +1275,7 @@ function filter(line,sub){F.line=line;F.sub=sub||'all';render()}
 function renderChips(){
   $('#chips').innerHTML=`<button class="chip ${F.line==='all'?'on':''}" data-f="all">Todo</button>`+LINEAS.map(l=>{
     const on=F.line===l.id, sub=on&&F.sub!=='all'?subName(l.id,F.sub):'';
-    return `<button class="chip ${on?'on':''}" data-f="${l.id}" style="--k:${l.c};--kt:${l.t||'#fff'}" ${SUBS[l.id]?'aria-haspopup="menu"':''}>${l.n}${sub?` <small>· ${sub}</small>`:''}${SUBS[l.id]?'<span class="cv"></span>':''}</button>`}).join('');
+    return `<button class="chip ${on?'on':''}" data-f="${l.id}" style="--k:${l.c};--kt:${l.t||'#fff'}" ${SUBS[l.id]?'aria-haspopup="menu"':''}>${l.n}${lineProx(l.id)?'<span class="cprox">· pronto</span>':''}${sub?` <small>· ${sub}</small>`:''}${SUBS[l.id]?'<span class="cv"></span>':''}</button>`}).join('');
 }
 const dd=$('#subdd');let ddTimer=null,ddFor=null;
 function openDD(chip){
@@ -1353,7 +1364,7 @@ function details(o){
   if(p.colors)a.push((p.colorLabel||'Color')+': '+p.colors[o.color]);
   return a;
 }
-function addLine(o){ev('agregar_carrito',{id:o.id,cant:o.qty});
+function addLine(o){if(P[o.id]&&P[o.id].prox){toast('Ese producto llega pronto');return}ev('agregar_carrito',{id:o.id,cant:o.qty});
   const key=[o.id,o.size,o.text,o.font,o.color,o.club||''].join('|');
   const ex=cart.find(x=>x.key===key);
   if(ex)ex.qty+=o.qty;else cart.push({...o,key});
@@ -1462,7 +1473,7 @@ function renderBody(){
     ${p.pers&&p.pers.fonts?`<div class="opt"><span>Tipografía</span><div class="chips">${FONTS.map((f,i)=>`<button class="chip ${i===st.font?'on':''}" data-font="${i}" style="font-family:'${f.k}'">${f.n}</button>`).join('')}</div></div>`:''}
     ${p.colors?`<div class="opt"><span>${p.colorLabel||'Color'} <em id="colorName">${p.colors[st.color]}</em></span><div class="swatches">${p.colors.map((n,i)=>`<button class="sq ${i===st.color?'on':''}" data-color="${i}" style="background:${hex(n)}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>`:''}
     <small>${k?'La foto se actualiza con lo que elegís.':p.pers?'Lo vas a ver en el resumen antes de enviar el pedido.':'El color elegido queda anotado en tu pedido.'}</small></div>`:''}
-  <div class="buyrow"><div class="qty"><button data-q="-1" aria-label="Uno menos">−</button><span>${st.qty}</span><button data-q="1" aria-label="Uno más">+</button></div><button class="btn" id="addBtn" ${p.agotado?'disabled':''}>${p.agotado?'Sin stock por ahora':pr===null?'Agregar para consultar':'Agregar al pedido'}</button></div>
+  <div class="buyrow"><div class="qty"><button data-q="-1" aria-label="Uno menos">−</button><span>${st.qty}</span><button data-q="1" aria-label="Uno más">+</button></div><button class="btn" id="addBtn" ${p.agotado||p.prox?'disabled':''}>${p.prox?'Próximamente':p.agotado?'Sin stock por ahora':pr===null?'Agregar para consultar':'Agregar al pedido'}</button></div>
   <a class="ask" target="_blank" rel="noopener" href="${wa(`Hola ${NEGOCIO.nombre}! Tengo una consulta sobre: ${p.n}`)}">Preguntar por este producto</a>
   ${true?`<a class="ask" target="_blank" rel="noopener" href="${wa(`Hola ${NEGOCIO.nombre}! Vi "${p.n}" y quiero algo distinto, a medida:`)}">¿Querés algo distinto? Pedilo a medida</a>`:''}
   <dl>${Object.entries(p.spec).map(([kk,v])=>`<dt>${kk}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
@@ -1629,7 +1640,7 @@ if(P[location.hash.slice(1)])openP(location.hash.slice(1),null);
   const r=await fetch('/.netlify/functions/productos');if(!r.ok)return;
   const data=await r.json();if(!Array.isArray(data)||!data.length)return;
   const LN={'Personalizados':'personalizados','Fútbol':'futbol','Juguetes':'juguetes','Deco y hogar':'hogar','Variedades':'variedades','Plantas':'plantas','Mascotas':'mascotas','Oficios y talleres':'oficios'};
-  const SN={'Con tu nombre':'nombre','Con tu logo':'logo','Cumpleaños':'cumple','Deco':'deco','Navidad':'navidad','Cerámica':'ceramica','Tejido':'tejido','Apicultura':'apicultura'};
+  const SN={'Flexibles':'flex','Con tu nombre':'nombre','Con tu logo':'logo','Cumpleaños':'cumple','Deco':'deco','Navidad':'navidad','Cerámica':'ceramica','Tejido':'tejido','Apicultura':'apicultura'};
   const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const seen=new Set();
   data.forEach(n=>{
@@ -1646,9 +1657,11 @@ if(P[location.hash.slice(1)])openP(location.hash.slice(1),null);
     p.nuevo=!!n.nuevo;p.dest=!!n.destacado;
     if(n.fotos&&n.fotos.length)p.fotos=n.fotos;
     p.stockN=n.stock||0;p.agotado=n.estado==='Sin stock'&&!(p.stockN>0);
+    p.prox=!(n.stl||n.archivo); /* sin archivo cargado en Notion = todavía no existe */
   });
   for(let i=PRODUCTOS.length-1;i>=0;i--)if(!seen.has(PRODUCTOS[i].id)){delete P[PRODUCTOS[i].id];PRODUCTOS.splice(i,1)}
   PRODUCTOS.forEach(p=>{HAY[p.id]=hayTxt(p)});
+  document.querySelectorAll('.tile[data-line]').forEach(t=>{const px=lineProx(t.dataset.line);t.classList.toggle('prox',px);const sp=t.querySelector('.tprox');if(px&&!sp)t.insertAdjacentHTML('afterbegin','<span class="tprox">Próximamente</span>');if(!px&&sp)sp.remove()});
   fillCards($('#newRow'),PRODUCTOS.filter(p=>p.nuevo));updFav();
   render();if(typeof updFade==='function')updFade();
 }catch(e){console.warn('Notion no disponible, uso el catálogo de respaldo',e)}})();
