@@ -160,6 +160,10 @@ body .sheet{place-items:center}body .sheet .box{border-radius:24px;max-height:ca
 body .sheet{padding:0 8px 74px}body .sheet .box{border-radius:24px;max-height:calc(100% - 90px)}
 }
 .total{display:flex;justify-content:space-between;font-weight:800;font-size:20px;gap:10px}
+.subt,.dcto{display:flex;justify-content:space-between;gap:10px;font-size:15px}.dcto{color:#23944f;font-weight:700}
+.nudge{background:#fff4e5;border:1px dashed #ff5a1f;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
+.vol{font-size:13px;color:var(--mute);margin:-4px 0 6px}.vol b{color:var(--ink)}
+.volbox{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.volbox span{background:var(--soft);border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px}
 .wa{background:#1f9d55;color:#fff;width:100%}
 .btn[disabled]{opacity:.45;pointer-events:none}
 /* product sheet */
@@ -734,6 +738,9 @@ body.lockbg{position:fixed;left:0;right:0;width:100%;overflow:hidden}
         <div class="step"><b>2</b><h3>Revisá tu pedido</h3><p>Elegí entrega y pago: transferencia, efectivo o link de Mercado Pago.</p></div>
         <div class="step"><b>3</b><h3>Enviá por WhatsApp</h3><p>Se abre WhatsApp con todo escrito. Te respondemos y coordinamos.</p></div>
       </div>
+      <h3 style="margin:22px 0 0">Llevando más, pagás menos</h3>
+      <p class="sub" style="margin:4px 0 0">El descuento se aplica solo en el carrito y cuenta todos los productos del pedido, aunque sean distintos.</p>
+      <div class="volbox" id="volBox"></div>
     </div>
   </section>
 
@@ -763,6 +770,7 @@ body.lockbg{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   <div class="dh"><h2 style="font-size:24px">Tu pedido</h2><div class="dhr"><button class="vaciar" id="emptyCart" hidden>Vaciar</button><button class="x" id="closeCart" aria-label="Cerrar">×</button></div></div>
   <div class="items" id="items"></div>
   <div class="form">
+    <div id="volCart"></div>
     <div class="total"><span>Total</span><span id="total">$0</span></div>
     <label for="fName"><span>Tu nombre <span class="req">(obligatorio)</span></span><input id="fName" autocomplete="name" placeholder="Nombre y apellido" required><span class="needmsg">Poné tu nombre para que sepamos de quién es el pedido.</span></label>
     <div class="two">
@@ -805,6 +813,7 @@ body.lockbg{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     <p class="desc" style="margin-top:-4px">Revisá tu pedido antes de mandarlo por WhatsApp.</p>
     <div id="lines" style="display:grid;gap:10px"></div>
     <div class="meta" id="meta"></div>
+    <div id="volSheet"></div>
     <div class="total"><span>Total</span><span id="sTotal"></span></div>
     <div class="row2"><button class="btn ghost" id="sBack">Volver</button><a class="btn wa" id="sSend" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>
   </div>
@@ -815,7 +824,7 @@ body.lockbg{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <script>
 {
 /* ====== DATOS DEL NEGOCIO: cambiá esto ====== */
-const NEGOCIO = {umami:'', 
+const NEGOCIO = {umami:'', descuentos:[{u:5,p:5},{u:10,p:10},{u:20,p:15}], 
   nombre: 'R3D',
   whatsapp: '5492657635560',   // 54 + 9 + característica + número, sin espacios ni signos
   alias: 'r3d.impresiones',
@@ -1118,6 +1127,7 @@ function printer(){
   return `<svg viewBox="0 0 400 300" aria-hidden="true"><rect x="70" y="30" width="260" height="14" rx="4" fill="#24242c"/><rect x="70" y="30" width="12" height="240" rx="4" fill="#24242c"/><rect x="318" y="30" width="12" height="240" rx="4" fill="#24242c"/><rect x="60" y="250" width="280" height="22" rx="6" fill="#24242c"/><rect x="110" y="240" width="180" height="10" rx="3" fill="#8d8a83"/>${Ls}<rect x="82" y="96" width="236" height="8" rx="3" fill="#8d8a83"/><g class="nozzle"><rect x="186" y="84" width="28" height="34" rx="5" fill="#ff5a1f"/><path d="M195 118h10l-5 10z" fill="#24242c"/></g></svg>`;
 }
 $('#printerBox').innerHTML=printer();
+$('#volBox').innerHTML=NEGOCIO.descuentos.map(t=>`<span>${t.u} o más: ${t.p}% off</span>`).join('')+'<span>Más de 30: consultanos</span>';
 
 /* ---------- carrusel ---------- */
 $('#slides').innerHTML = SLIDES.map((s,i)=>`<div class="slide" style="--c:${s.c};--t:${s.t}" aria-label="${i+1} de ${SLIDES.length}">
@@ -1327,6 +1337,11 @@ try{const s=JSON.parse(localStorage.getItem('r3d-cart4')||'[]');if(Array.isArray
 const save=()=>{try{localStorage.setItem('r3d-cart4',JSON.stringify(cart))}catch(e){}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1800)};
 const unit=o=>{const p=P[o.id];return p.sizes?p.sizes[o.size].p:p.p};
+/* descuento por cantidad: cuenta todas las unidades con precio del pedido, aunque sean productos distintos */
+const dPct=n=>NEGOCIO.descuentos.reduce((d,t)=>n>=t.u?t.p:d,0);
+const dNext=n=>NEGOCIO.descuentos.find(t=>n<t.u);
+function cuenta(){const n=cart.reduce((a,o)=>a+(unit(o)===null?0:o.qty),0),sub=cart.reduce((a,o)=>a+(unit(o)||0)*o.qty,0),pc=dPct(n),des=Math.round(sub*pc/100/100)*100;return{n,sub,pc,des,tot:sub-des,quote:cart.some(o=>unit(o)===null),next:dNext(n)}}
+const volTxt=()=>NEGOCIO.descuentos.map(t=>`<b>${t.u}+</b> ${t.p}%`).join(' · ');
 function details(o){
   const p=P[o.id],a=[];
   if(p.choose)a.push('Equipo: '+(o.club==='otro'?(o.text||'a definir'):C[o.club].n));
@@ -1356,8 +1371,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.card[data-id]'))openP(e.target.dataset.id,e.target.querySelector('.ph'))});
 function renderCart(){
   const n=cart.reduce((a,o)=>a+o.qty,0);
-  const tot=cart.reduce((a,o)=>a+(unit(o)||0)*o.qty,0);
-  const quote=cart.some(o=>unit(o)===null);
+  const C=cuenta(),tot=C.tot,quote=C.quote;
+  $('#volCart').innerHTML=(C.pc?`<div class="subt"><span>Subtotal</span><span>${money(C.sub)}</span></div><div class="dcto"><span>Descuento por cantidad (${C.n} u., ${C.pc}%)</span><span>−${money(C.des)}</span></div>`:'')+(C.n&&C.next?`<div class="nudge">Sumá ${C.next.u-C.n} producto${C.next.u-C.n>1?'s':''} más y tenés ${C.next.p}% de descuento en todo el pedido</div>`:'');
   $('#count').textContent=n;$('#count2').textContent=n;$('#count3').textContent=n;
   $('#mCartInfo').textContent=n?`${n} producto${n>1?'s':''} · ${money(tot)}${quote?' + a cotizar':''}`:'Todavía está vacío';
   $('#total').textContent=money(tot)+(quote?' + a cotizar':'');
@@ -1382,7 +1397,8 @@ $('#waText').textContent=NEGOCIO.whatsapp.replace(/^549(\d{4})(\d{2})(\d{4})$/,'
 
 /* ---------- resumen antes de enviar ---------- */
 function openSheet(){
-  const tot=cart.reduce((a,o)=>a+(unit(o)||0)*o.qty,0), quote=cart.some(o=>unit(o)===null);
+  const C=cuenta(),tot=C.tot,quote=C.quote;
+  $('#volSheet').innerHTML=C.pc?`<div class="subt"><span>Subtotal</span><span>${money(C.sub)}</span></div><div class="dcto"><span>Descuento por cantidad (${C.pc}%)</span><span>−${money(C.des)}</span></div>`:'';
   const box=$('#lines');box.innerHTML='';
   cart.forEach((o,i)=>{const p=P[o.id],d=document.createElement('div');d.className='ln';const det=details(o);
     d.innerHTML=`<b></b><b style="white-space:nowrap">${unit(o)===null?'A cotizar':money(unit(o)*o.qty)}</b>${det.map(()=>'<small></small>').join('')}${needsSheet(p)?`<button data-edit="${i}">Editar</button>`:''}`;
@@ -1393,7 +1409,7 @@ function openSheet(){
   $('#sTotal').textContent=money(tot)+(quote?' + a cotizar':'');
   orderCode='R3D-'+Date.now().toString(36).slice(-4).toUpperCase();
   const msg=`Hola ${NEGOCIO.nombre}! Quiero hacer este pedido (${orderCode}):\n`+cart.map(o=>`• ${o.qty} × ${P[o.id].n}`+(unit(o)===null?' (a cotizar)':` — ${money(unit(o)*o.qty)}`)+details(o).map(x=>'\n   '+x).join('')).join('\n')
-    +`\n\nTotal: ${money(tot)}${quote?' + productos a cotizar':''}\nNombre: ${name||'-'}\nEntrega: ${$('#fShip').value}\nPago: ${$('#fPay').value}`+(note?`\nAclaraciones: ${note}`:'');
+    +(C.pc?`\n\nSubtotal: ${money(C.sub)}\nDescuento por cantidad (${C.n} unidades, ${C.pc}%): -${money(C.des)}`:'')+`\n\nTotal: ${money(tot)}${quote?' + productos a cotizar':''}\nNombre: ${name||'-'}\nEntrega: ${$('#fShip').value}\nPago: ${$('#fPay').value}`+(note?`\nAclaraciones: ${note}`:'');
   $('#sSend').href=wa(msg);
   $('#sheet').hidden=false;
 }
@@ -1401,7 +1417,7 @@ function openSheet(){
 let orderCode='',sentCodes=new Set();
 $('#sSend').addEventListener('click',()=>{
   if(!orderCode||sentCodes.has(orderCode))return;sentCodes.add(orderCode);ev('enviar_whatsapp',{items:cart.length});
-  const body=JSON.stringify({codigo:orderCode,nombre:$('#fName').value.trim(),entrega:$('#fShip').value,pago:$('#fPay').value,nota:$('#fNote').value.trim(),
+  const body=JSON.stringify({descuento:cuenta().pc,codigo:orderCode,nombre:$('#fName').value.trim(),entrega:$('#fShip').value,pago:$('#fPay').value,nota:$('#fNote').value.trim(),
     items:cart.map(o=>({id:o.id,nombre:P[o.id].n,cantidad:o.qty,unitario:unit(o),detalles:details(o)}))});
   try{fetch('/.netlify/functions/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{})}catch(e){}
 });
@@ -1439,7 +1455,7 @@ function renderBody(){
   const p=P[st.id], ln=L[p.l], pr=price(p), k=pv(p);
   const lineName=ln.n+(p.sub?' · '+subName(p.l,p.sub):'');
   $('#mBody').innerHTML=`<span class="pill" style="--c:${ln.c};--t:${ln.t||'#fff'}">${lineName}</span>
-  <h2 id="mTitle">${esc(p.n)}</h2><div class="price">${pr===null?'A cotizar':money(pr*st.qty)}</div><p class="desc">${esc(p.d)}</p>${p.choose?'<div id="pickM"></div>':''}
+  <h2 id="mTitle">${esc(p.n)}</h2><div class="price">${pr===null?'A cotizar':money(pr*st.qty)}</div>${pr===null?'':`<p class="vol">Llevando más, pagás menos: ${volTxt()} de descuento (sumando todo el pedido)</p>`}<p class="desc">${esc(p.d)}</p>${p.choose?'<div id="pickM"></div>':''}
   ${p.sizes?`<div class="opt"><span>Tamaño</span><div class="chips">${p.sizes.map((z,i)=>`<button class="chip ${i===st.size?'on':''}" data-size="${i}">${z.n}</button>`).join('')}</div></div>`:''}
   ${p.pers||p.colors?`<div class="pers">
     ${p.pers?`<label class="opt" for="pText"><span>${p.pers.label}</span><input id="pText" maxlength="${p.pers.max}" autocomplete="off" placeholder="${esc(p.pers.ph||p.pers.sample||'')}"></label>`:''}

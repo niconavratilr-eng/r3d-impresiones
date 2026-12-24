@@ -52,6 +52,8 @@ export default async (req) => {
   const entrega = /env/i.test(b.entrega || '') ? 'Envío' : 'Retiro en el taller';
   const pago = /mercado/i.test(b.pago || '') ? 'Mercado Pago' : /efectivo/i.test(b.pago || '') ? 'Efectivo' : 'Transferencia';
   const nota = cut(b.nota, 600);
+  // descuento por cantidad que calculó la tienda (tope 30 % para que nadie lo infle a mano)
+  const dcto = Math.max(0, Math.min(30, parseInt(b.descuento, 10) || 0));
 
   let mapa = {};
   try { mapa = await mapaProductos(token); } catch { /* si falla, el pedido entra igual sin vincular */ }
@@ -62,7 +64,7 @@ export default async (req) => {
     const qty = Math.max(1, Math.min(99, parseInt(it.cantidad, 10) || 1));
     const unit = Number.isFinite(+it.unitario) && it.unitario !== null ? Math.max(0, Math.min(1e8, +it.unitario)) : null;
     const det = (Array.isArray(it.detalles) ? it.detalles : []).map(d => cut(d, 200)).filter(Boolean).join('\n');
-    const detalles = [det, i === 0 && nota ? 'Aclaraciones: ' + nota : ''].filter(Boolean).join('\n');
+    const detalles = [det, i === 0 && dcto ? `Descuento por cantidad: ${dcto} %` : '', i === 0 && nota ? 'Aclaraciones: ' + nota : ''].filter(Boolean).join('\n');
     const pid = mapa[cut(it.id, 80)];
     const props = {
       'Pedido': { title: rt(`${codigo} · ${nombre}`) },
@@ -74,7 +76,7 @@ export default async (req) => {
       'Entrega': { select: { name: entrega } },
       'Pago': { select: { name: pago } },
       'Origen': { select: { name: 'Tienda web' } },
-      ...(unit !== null ? { 'Total': { number: unit * qty } } : {}),
+      ...(unit !== null ? { 'Total': { number: Math.round(unit * qty * (1 - dcto / 100)) } } : {}),
       ...(pid ? { 'Producto': { relation: [{ id: pid }] } } : {}),
       // Solo la primera fila avisa, para no mandar una notificación por producto.
       ...(i === 0 ? { 'Avisar a': { people: AVISAR.map(id => ({ object: 'user', id })) } } : {})
