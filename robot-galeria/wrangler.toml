@@ -1,5 +1,5 @@
 # Robot que completa la Galería STL de Notion a partir del link.
-name = "r3d-galeria"
+name = "r3d-impresiones"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
