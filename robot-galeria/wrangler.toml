@@ -1,0 +1,17 @@
+# Robot que completa la Galería STL de Notion a partir del link.
+name = "r3d-galeria"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Corre solo cada 2 minutos.
+[triggers]
+crons = ["*/2 * * * *"]
+
+# IA gratuita de Cloudflare para traducir el nombre y elegir la categoría.
+[ai]
+binding = "AI"
+
+[observability]
+enabled = true
+
+# El token de Notion NO va acá: se carga como secreto NOTION_TOKEN en el panel de Cloudflare.
