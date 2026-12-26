@@ -127,15 +127,20 @@ function perfil(m) {
 async function leerModelo(linkCrudo, env) {
   const link = linkCrudo.trim();
   const host = new URL(link).hostname.replace(/^www\./, '');
-  const r = await fetch(link, { headers: { 'User-Agent': UA, Accept: 'text/html', 'Accept-Language': 'es-AR,es;q=0.9,en;q=0.8' }, redirect: 'follow' });
-  if (!r.ok) throw new Error(`el sitio respondió ${r.status}`);
-  const html = await r.text();
 
-  let m;
-  if (host.includes('makerworld')) m = makerworld(html);
-  else if (host.includes('crealitycloud')) m = creality(html);
-  else m = generico(html);
-  if (!m || !m.nombre) m = { ...generico(html), ...(m || {}) };
+  let m = null;
+  // MakerWorld: primero su API (la página bloquea a Cloudflare con 403).
+  if (host.includes('makerworld')) m = await makerworldApi(link);
+
+  if (!m) {
+    const r = await fetch(link, { headers: { 'User-Agent': UA, Accept: 'text/html', 'Accept-Language': 'es-AR,es;q=0.9,en;q=0.8' }, redirect: 'follow' });
+    if (!r.ok) throw new Error(`el sitio respondió ${r.status}`);
+    const html = await r.text();
+    if (host.includes('makerworld')) m = makerworld(html);
+    else if (host.includes('crealitycloud')) m = creality(html);
+    else m = generico(html);
+    if (!m || !m.nombre) m = { ...generico(html), ...(m || {}) };
+  }
   if (!m.nombre) throw new Error('no encontré el nombre del modelo en la página');
 
   m.link = link;
@@ -183,11 +188,23 @@ function scriptJSON(html, id) {
   try { return JSON.parse(x[1]); } catch { return null; }
 }
 
-function makerworld(html) {
-  const data = scriptJSON(html, '__NEXT_DATA__');
-  const d = data?.props?.pageProps?.design;
-  if (!d) return null;
-  const inst = (d.instances || [])[0] || {};
+async function makerworldApi(link) {
+  const id = (link.match(/models\/(\d+)/) || [])[1];
+  if (!id) return null;
+  try {
+    const r = await fetch(`https://makerworld.com/api/v1/design-service/design/${id}`, {
+      headers: { 'User-Agent': UA, Accept: 'application/json', 'Accept-Language': 'es-AR,es;q=0.9', Referer: link },
+    });
+    if (!r.ok) return null;
+    return disenoMakerworld(await r.json());
+  } catch {
+    return null;
+  }
+}
+
+function disenoMakerworld(d) {
+  if (!d || !d.title) return null;
+  const inst = (d.instances || []).find((i) => i.id === d.defaultInstanceId) || (d.instances || [])[0] || {};
   const seg = inst.prediction ?? d.prediction;
   const fil = inst.instanceFilaments || [];
   return {
@@ -198,8 +215,13 @@ function makerworld(html) {
     gramos: num(inst.weight ?? d.weight),
     horas: seg ? round1(seg / 3600) : null,
     colores: fil.length || null,
-    descripcion: (d.summary || '').replace(/<[^>]+>/g, ' ').slice(0, 400),
+    descripcion: String(d.summary || '').replace(/<[^>]+>/g, ' ').slice(0, 400),
   };
+}
+
+function makerworld(html) {
+  const data = scriptJSON(html, '__NEXT_DATA__');
+  return disenoMakerworld(data?.props?.pageProps?.design);
 }
 
 // Nuxt guarda los datos "aplanados" (formato devalue). Esto los vuelve a armar.
